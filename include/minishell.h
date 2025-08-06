@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/06 13:34:42 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/05 19:33:47 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/06 14:26:55 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,8 +39,8 @@ void	run_single_cmd(t_command cmd, t_mshell_data *mshell_struct);
 
 /* some helper functions to get environment vars and executable commands */
 char	*get_exec_cmd(char *cmd, char **env, int *err_code);
-void	exit_with_error(const char *msg, const char *obj, int exit_code);
-void	exit_with_error_and_free(const char *msg, char **obj, int exit_code);
+void	exit_with_error(char *msg, const char *obj, int exit_code);
+void	exit_with_error_and_free(char *msg, char **obj, int exit_code);
 
 void	handle_heredoc(char *heredoc_name, const char *delimiter);
 void	handle_redirections(t_list *redirs);

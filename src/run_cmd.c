@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 16:42:03 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/05 11:12:49 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/06 14:28:51 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -108,6 +108,8 @@ void	run_single_cmd(t_command command, t_mshell_data *mshell_struct)
 	handle_redirections(command.redirections);
 	if (!command.args || !command.args[0])
 		exit(0);
+	if ((*command.args)[0] == '\0')
+		exit_with_error_and_free("command not found", NULL, 127);
 	builtin_status = parse_builtin(command, mshell_struct);
 	if (builtin_status != CMD_NOT_FOUND)
 		exit(builtin_status);

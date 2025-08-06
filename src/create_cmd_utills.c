@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:35 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/01 23:46:14 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/06 14:00:25 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,6 @@
 
 void	free_command(t_command *cmd);
 void	free_commands(t_command *commands, int n_cmds);
-
 /**
  * Counts tokens until next pipe or end
  */
@@ -67,7 +66,7 @@ t_command	create_command_from_tokens(t_token *tokens, int start, t_mshell_data *
 		else if (tokens[i].quote_state != QUOTE_SINGLE && ft_strchr(tokens[i].content, '$'))
 		{
 			str = expand_variables(tokens[i].content, data);
-			if (str && !tokens[i].ends_with_space && tokens[i + 1].content) //suppress last dollar sign if there is next token without space
+			if (str && !tokens[i].ends_with_space && tokens[i + 1].content && tokens[i].quote_state == QUOTE_NONE) //suppress last dollar sign if there is next token without space
 			{
 				int len = ft_strlen(str);
 				if (str[len - 1] == '$')
