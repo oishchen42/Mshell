@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:35 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/07 19:46:27 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/07 23:59:24 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,6 +58,7 @@ t_command	create_command_from_tokens(t_token *tokens, int start, t_mshell_data *
 		{
 			if (add_redirection(&(cmd.redirections), tokens, i))
 			{
+				ft_lstclear(&(cmd).redirections, free_redir_content);
 				free_command(&cmd);
 				return (cmd);
 			}
