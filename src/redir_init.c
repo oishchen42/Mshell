@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/21 21:22:57 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/07 13:35:49 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/07 19:40:04 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,7 +35,7 @@ int	add_redirection(t_list **redirections, t_token *tokens, int i)
 	t_redir	*redir_data;
 	t_list	*new_node;
 
-	if (!redirections || !tokens || !tokens[i].content || !is_valid_path_string(tokens[i].content))
+	if (!redirections || !tokens || !tokens[i].content || !is_valid_path_string(tokens[i + 1].content))
 		return (1);
 	if (!tokens[i + 1].content)
 	{

@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:31 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/07/30 17:02:57 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/07 20:17:54 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,6 +71,26 @@ static int	parse_tokens(const char *input, int len, t_token *tokens)
 	tokens[token_count].content = NULL;
 	return (1);
 }
+int	len_redir_sign(const char *input)
+{
+	t_redir_type	redir;
+
+	redir = get_redir_type(input);
+	if (redir == REDIR_INPUT || redir == REDIR_OUTPUT)
+		return (1);
+	if (redir == REDIR_APPEND || redir == REDIR_HEREDOC)
+		return (2);
+	return (0);
+}
+
+t_quote_state	get_quote_state(char c)
+{
+	if (c == '\'')
+		return (QUOTE_SINGLE);
+	if (c == '"')
+		return (QUOTE_DOUBLE);
+	return (QUOTE_NONE);
+}
 
 static int	find_token_end(const char *input, int start, int len,
 		t_quote_state *token_quote)
@@ -78,40 +98,24 @@ static int	find_token_end(const char *input, int start, int len,
 	int		i;
 	char	c;
 
-	*token_quote = QUOTE_NONE;
-	if (input[start] == '\'')
-		*token_quote = QUOTE_SINGLE;
-	else if (input[start] == '"')
-		*token_quote = QUOTE_DOUBLE;
-	else if (input[start] == '|')
+	*token_quote = get_quote_state(input[start]);
+	if (input[start] == '|')
 		return (start + 1);
-	else if (get_redir_type(input + start) == REDIR_APPEND
-		|| get_redir_type(input + start) == REDIR_HEREDOC)
-		return (start + 2);
-	else if (get_redir_type(input + start) == REDIR_INPUT
-		|| get_redir_type(input + start) == REDIR_OUTPUT)
-		return (start + 1);
+	else if (get_redir_type(input + start))
+		return (start + len_redir_sign(input + start));
 	i = start + 1;
 	while (i < len)
 	{
 		c = input[i];
 		if (*token_quote == QUOTE_NONE)
 		{
-			if (c == ' ' || c == '\t' || c == '\'' || c == '"')
-				break ;
-			if (c == '|')
-				break ;
-			if (c == '<' || c == '>')
-				break ;
+			if (c == ' ' || c == '\t' || c == '\'' || c == '"'
+				|| c == '|' || c == '<' || c == '>')
+				return (i);
 		}
 		else if ((*token_quote == QUOTE_SINGLE && c == '\'')
 			|| (*token_quote == QUOTE_DOUBLE && c == '"'))
-		{
-			i++;
-			break ;
-		}
-		else if (*token_quote == QUOTE_DOUBLE && c == '\\' && i + 1 < len)
-			i++;
+			return (i + 1);
 		i++;
 	}
 	return (i);
@@ -138,7 +142,6 @@ static t_token	create_token(const char *input, int start, int end,
 	if (!new_token.content)
 		return (new_token);
 	ft_strlcpy(new_token.content, input + start, token_len + 1);
-	new_token.content[token_len] = '\0';
 	if (token_quote == QUOTE_NONE)
 	{
 		if (ft_strncmp(new_token.content, "|", 2) == 0)
@@ -148,9 +151,7 @@ static t_token	create_token(const char *input, int start, int end,
 	return (new_token);
 }
 
-/**
- * Frees allocated tokens on error
- */
+// Frees allocated tokens on error
 static void	free_partial_tokens(t_token *tokens, int count)
 {
 	int	i;
