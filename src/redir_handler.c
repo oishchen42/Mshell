@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/22 20:32:40 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/05 20:16:42 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/06 20:35:13 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,14 +41,14 @@ void	handle_redirections(t_list *redirs)
 			fd_last_input = handle_heredoc_redirection(redir->heredoc_delimiter, fd_last_input);
 		current = current->next;
 	}
-	if (fd_last_input.fd)
+	if (fd_last_input.fd != -1)
 	{
 		dup2(fd_last_input.fd, STDIN_FILENO);
 		close(fd_last_input.fd);
 		if (fd_last_input.is_heredoc)
 			unlink(fd_last_input.filename);
 	}
-	if (fd_last_output)
+	if (fd_last_output != -1)
 	{
 		dup2(fd_last_output, STDOUT_FILENO);
 		close(fd_last_output);
@@ -58,7 +58,7 @@ void	handle_redirections(t_list *redirs)
 
 static t_heredoc_fd	handle_input_redirection(const char *filename, t_heredoc_fd last_fd)
 {
-	if (last_fd.fd)
+	if (last_fd.fd != -1)
 	{
 		close(last_fd.fd);
 		if (last_fd.is_heredoc)
@@ -76,7 +76,7 @@ static t_heredoc_fd	handle_input_redirection(const char *filename, t_heredoc_fd 
 
 static int	handle_output_redirection(const char *filename, int last_fd)
 {
-	if (last_fd)
+	if (last_fd != -1)
 		close(last_fd);
 	last_fd = open(filename, O_WRONLY | O_CREAT | O_TRUNC, 0644);
 	if (last_fd < 0)
@@ -89,7 +89,7 @@ static int	handle_output_redirection(const char *filename, int last_fd)
 
 static int	handle_append_redirection(const char *filename, int last_fd)
 {
-	if (last_fd)
+	if (last_fd != -1)
 		close(last_fd);
 	last_fd = open(filename, O_WRONLY | O_CREAT | O_APPEND, 0644);
 	if (last_fd < 0)
@@ -129,7 +129,7 @@ char	*create_heredoc_filename(void)
 
 static t_heredoc_fd	handle_heredoc_redirection(const char *delimiter, t_heredoc_fd last_fd)
 {
-	if (last_fd.fd)
+	if (last_fd.fd != -1)
 	{
 		close(last_fd.fd);
 		if (last_fd.is_heredoc)

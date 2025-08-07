@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/04 12:02:33 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/05 11:25:33 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/06 20:54:00 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,7 +68,7 @@ int	main(int argc, char *argv[], char *envp[])
 		if (cmd)
 			free(cmd);
 		if (!data.commands)
-			break ;
+			continue ;
 		data.exit_code = run_cmds(&data);
 		free_commands(data.commands, data.n_cmds);
 		// if (!data.status)

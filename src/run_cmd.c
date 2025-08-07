@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 16:42:03 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/06 14:28:51 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/06 20:33:03 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,8 +23,10 @@ static void	restore_std_fds(int saved_stdin, int saved_stdout)
 {
 	dup2(saved_stdin, STDIN_FILENO);
 	dup2(saved_stdout, STDOUT_FILENO);
-	close(saved_stdin);
-	close(saved_stdout);
+	if (saved_stdin != -1)
+		close(saved_stdin);
+	if (saved_stdout != -1)
+		close(saved_stdout);
 }
 
 int	run_cmds(t_mshell_data *mshell_struct)
