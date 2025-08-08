@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:35 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/07 23:59:24 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/08 00:34:08 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,42 @@ int	count_tokens_until_pipe(t_token *tokens, int start)
 	while (tokens[i].content && !tokens[i].is_pipe)
 		i++;
 	return (i - start);
+}
+
+
+// Function to handle dollar sign suppression logic
+void suppress_trailing_dollar(char *str, t_token *current_token, t_token *next_token)
+{
+	int len;
+
+	if (!next_token)
+		return ;
+	if (str && !current_token->ends_with_space && next_token->content && 
+		current_token->quote_state == QUOTE_NONE)
+	{
+		len = ft_strlen(str);
+		if (str[len - 1] == '$')
+			str[len - 1] = '\0';
+	}
+}
+
+// New function to handle token expansion and processing
+char *process_token_content(t_token *token, t_token *next_token, t_mshell_data *data)
+{
+    char *str;
+    
+    if (token->quote_state == QUOTE_NONE && (ft_strncmp(token->content, "~", 2) == 0
+            || ft_strncmp(token->content, "~/", 2) == 0))
+        str = ft_strjoin(ft_getenv("HOME", data->env), &(token->content)[1]);
+    else if (token->quote_state != QUOTE_SINGLE && ft_strchr(token->content, '$'))
+    {
+        str = expand_variables(token->content, data);
+		suppress_trailing_dollar(str, token, next_token);
+    }
+    else
+        str = ft_strdup(token->content);
+    
+    return (str);
 }
 
 /**
@@ -65,21 +101,7 @@ t_command	create_command_from_tokens(t_token *tokens, int start, t_mshell_data *
 			i += 2;
 			continue ;
 		}
-		if (tokens[i].quote_state == QUOTE_NONE && (ft_strncmp(tokens[i].content, "~", 2) == 0
-				|| ft_strncmp(tokens[i].content, "~/", 2) == 0))
-			str = ft_strjoin(ft_getenv("HOME", data->env), &(tokens[i].content)[1]);
-		else if (tokens[i].quote_state != QUOTE_SINGLE && ft_strchr(tokens[i].content, '$'))
-		{
-			str = expand_variables(tokens[i].content, data);
-			if (str && !tokens[i].ends_with_space && tokens[i + 1].content && tokens[i].quote_state == QUOTE_NONE) //suppress last dollar sign if there is next token without space
-			{
-				int len = ft_strlen(str);
-				if (str[len - 1] == '$')
-					str[len - 1] = '\0';
-			}
-		}
-		else
-			str = ft_strdup(tokens[i].content);
+		str = process_token_content(&tokens[i], &tokens[i + 1], data);
 		if (cmd.args[arg_index])
 		{
 			char *old_cmd = cmd.args[arg_index];
