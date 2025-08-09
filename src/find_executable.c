@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 18:47:11 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/03 23:44:03 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/06 14:26:37 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,11 +78,11 @@ static char	*get_path_to(char *cmd, char *path)
 	return (NULL);
 }
 
-void	exit_with_error(const char *msg, const char *obj, int exit_code)
+void	exit_with_error(char *msg, const char *obj, int exit_code)
 {
 	(void )obj;
 	(void )msg;
-	perror("pipe");
+	ft_putendl_fd(msg, 2);
 	// if (!obj)
 	// 	printf("pipe: %s\n", msg);
 	// else
@@ -90,12 +90,10 @@ void	exit_with_error(const char *msg, const char *obj, int exit_code)
 	exit (exit_code);
 }
 
-void	exit_with_error_and_free(const char *msg, char **obj, int exit_code)
+void	exit_with_error_and_free(char *msg, char **obj, int exit_code)
 {
-	(void )msg;
-	perror("pipe");
 	// if (!obj)
-	// 	printf("pipe: %s\n", msg);
+		ft_putendl_fd(msg, 2);
 	// else
 	// {
 	// 	printf("pipe: %s: %s\n", obj[0], msg);

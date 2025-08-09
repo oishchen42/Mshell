@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:35 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/01 23:46:14 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/07 00:39:48 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,6 @@
 
 void	free_command(t_command *cmd);
 void	free_commands(t_command *commands, int n_cmds);
-
 /**
  * Counts tokens until next pipe or end
  */
@@ -57,7 +56,11 @@ t_command	create_command_from_tokens(t_token *tokens, int start, t_mshell_data *
 	{
 		if (tokens[i].redir_type != REDIR_NONE)
 		{
-			add_redirection(&(cmd.redirections), tokens, i);
+			if (add_redirection(&(cmd.redirections), tokens, i))
+			{
+				free_command(&cmd);
+				return (cmd);
+			}
 			i += 2;
 			continue ;
 		}
@@ -67,7 +70,7 @@ t_command	create_command_from_tokens(t_token *tokens, int start, t_mshell_data *
 		else if (tokens[i].quote_state != QUOTE_SINGLE && ft_strchr(tokens[i].content, '$'))
 		{
 			str = expand_variables(tokens[i].content, data);
-			if (str && !tokens[i].ends_with_space && tokens[i + 1].content) //suppress last dollar sign if there is next token without space
+			if (str && !tokens[i].ends_with_space && tokens[i + 1].content && tokens[i].quote_state == QUOTE_NONE) //suppress last dollar sign if there is next token without space
 			{
 				int len = ft_strlen(str);
 				if (str[len - 1] == '$')
@@ -95,7 +98,7 @@ t_command	create_command_from_tokens(t_token *tokens, int start, t_mshell_data *
 			free_command(&cmd);
 			return (cmd);
 		}
-		if (tokens[i].ends_with_space || !tokens[i + 1].content || tokens[i+1].is_pipe)
+		if (tokens[i].ends_with_space || !tokens[i + 1].content || tokens[i+1].is_pipe || tokens[i+1].redir_type)
 			arg_index++;
 		i++;
 	}
@@ -187,8 +190,8 @@ void	free_commands(t_command *cmds, int n_cmds)
 	i = 0;
 	while (i < n_cmds)
 	{
-		free_command(&cmds[i]);
 		ft_lstclear(&(cmds[i]).redirections, free_redir_content);
+		free_command(&cmds[i]);
 		i++;
 	}
 	free(cmds);
