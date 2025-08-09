@@ -6,11 +6,13 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/07 17:24:02 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/07/31 12:34:13 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/04 11:46:34 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
+
+static int	is_new_line_option(char *str);
 
 int	minishell_pwd(void)
 {
@@ -36,7 +38,7 @@ int	minishell_cd(char **split, t_mshell_data *data)
 		status = chdir(split[1]);
 	if (status == -1)
 	{
-		perror("chdir");
+		ft_putendl_fd("minishell: cd: chdir failed", 2);
 		return (1);
 	}
 	return (0);
@@ -49,7 +51,7 @@ int	minishell_echo(char **split)
 
 	i = 1;
 	newline = 1;
-	while (split[i] && ft_strncmp(split[i], "-n", 3) == 0)
+	while (split[i] && is_new_line_option(split[i]))
 	{
 		newline = 0;
 		i++;
@@ -65,6 +67,23 @@ int	minishell_echo(char **split)
 		printf("\n");
 	return (0);
 }
+
+static int	is_new_line_option(char *str)
+{
+	int	i;
+
+	if (!str)
+		return (0);
+	i = 0;
+	if (str[i] == '-')
+		i++;
+	while (str[i] == 'n')
+		i++;
+	if (str[i] == '\0' && i >= 2)
+		return (1);
+	return (0);
+}
+
 
 int	minishell_env(t_mshell_data *data)
 {
