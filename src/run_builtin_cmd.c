@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/07 17:24:02 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/07/31 12:34:13 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/08 23:46:20 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,13 +56,13 @@ int	minishell_echo(char **split)
 	}
 	while (split[i])
 	{
-		printf("%s", split[i]);
+		ft_putstr_fd(split[i], STDOUT_FILENO);
 		if (split[i + 1] != NULL)
-			printf(" ");
+			ft_putstr_fd(" ", STDOUT_FILENO);
 		i++;
 	}
 	if (newline)
-		printf("\n");
+		ft_putstr_fd("\n", STDOUT_FILENO);
 	return (0);
 }
 

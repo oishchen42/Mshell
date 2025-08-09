@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:09:10 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/07/31 19:26:00 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/08 19:47:06 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,7 +39,7 @@ void			free_tokens(t_token *tokens);
 void			free_commands(t_command *cmds, int n_cmds);
 
 /* redirections */
-int				add_redirection(t_list **redirections, t_token *tokens, int i);
+int				add_redirection(t_list **redirections, t_token *tokens, int i, char *path);
 t_redir_type	get_redir_type(const char *token);
 void			print_redirections(t_list *redirections);
 void			free_redir_content(void *content);

@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:35 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/08 00:34:08 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/09 00:48:52 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,8 +59,54 @@ char *process_token_content(t_token *token, t_token *next_token, t_mshell_data *
     }
     else
         str = ft_strdup(token->content);
-    
     return (str);
+}
+
+char	*add_or_concat_arg(char *cmd, char *curr_token)
+{
+	char	*res;
+
+	res = NULL;
+    if (cmd)
+    {
+        res = ft_strjoin(cmd, curr_token);
+        free(cmd);
+		if (curr_token)
+	        free(curr_token); 
+		if (!res)
+		{
+			ft_putendl_fd("minishell: ft_srtjoin: command creation failed", 2);
+			return (NULL);
+		}
+	}
+    else
+        res = curr_token;
+	// printf("%s\n", res);
+    return (res);
+}
+
+// Function that parses tokens, connects them if no space, and expands variables
+char *parse_and_expand_tokens(t_token *tokens, int *start_index, t_mshell_data *data)
+{
+	int		i;
+	char	*res;
+	char	*curr_token;
+
+	res = NULL;
+	i = *start_index;
+	while (tokens[i].content)
+	{
+		curr_token = process_token_content(&tokens[i], &tokens[i+1], data);
+		res = add_or_concat_arg(res, curr_token);
+		if (!res)
+			return (NULL);
+		if (tokens[i].ends_with_space || !tokens[i + 1].content
+			|| tokens[i + 1].is_pipe || tokens[i + 1].redir_type)
+			break ;
+		i++;
+	}
+	*start_index = i + 1;
+	return (res);
 }
 
 /**
@@ -72,12 +118,19 @@ t_command	create_command_from_tokens(t_token *tokens, int start, t_mshell_data *
 	int			i;
 	int			arg_index;
 	int			token_count;
-	char		*str;
-
+	char		*path;
+	
 	cmd.args = NULL;
+	if (tokens[start].is_pipe)
+	{
+		ft_putendl_fd("minishell: syntax error near unexpected token `|'", 2);
+		data->exit_code = 2;
+		return (cmd);
+	}
 	token_count = count_tokens_until_pipe(tokens, start);
 	if (token_count == 0)
 		return (cmd);
+
 	cmd.args = malloc(sizeof(char *) * (token_count + 1));
 	ft_bzero(cmd.args, sizeof(char *) * (token_count + 1));
 	cmd.redirections = NULL;
@@ -92,38 +145,28 @@ t_command	create_command_from_tokens(t_token *tokens, int start, t_mshell_data *
 	{
 		if (tokens[i].redir_type != REDIR_NONE)
 		{
-			if (add_redirection(&(cmd.redirections), tokens, i))
+			int j = i;
+			i++;
+			path = parse_and_expand_tokens(tokens, &i, data);
+			if (add_redirection(&(cmd.redirections), tokens, j, path))
 			{
 				ft_lstclear(&(cmd).redirections, free_redir_content);
 				free_command(&cmd);
+				ft_putendl_fd("minishell: create command: syntax error", 2);
+				data->exit_code = 2;
 				return (cmd);
 			}
-			i += 2;
+			// i += 2;
 			continue ;
 		}
-		str = process_token_content(&tokens[i], &tokens[i + 1], data);
-		if (cmd.args[arg_index])
-		{
-			char *old_cmd = cmd.args[arg_index];
-			cmd.args[arg_index] = ft_strjoin(old_cmd, str);
-			free(old_cmd);
-		}
-		else
-		{
-			cmd.args[arg_index] = str;
-			str = NULL;
-		}
-		if (str)
-			free (str);
+		cmd.args[arg_index] = parse_and_expand_tokens(tokens, &i, data);
 		if (!cmd.args[arg_index])
 		{
-			perror("minishell: strdup");
+			ft_lstclear(&(cmd).redirections, free_redir_content);
 			free_command(&cmd);
 			return (cmd);
 		}
-		if (tokens[i].ends_with_space || !tokens[i + 1].content || tokens[i+1].is_pipe || tokens[i+1].redir_type)
-			arg_index++;
-		i++;
+		arg_index++;
 	}
 	cmd.args[arg_index] = NULL;
 	return (cmd);
