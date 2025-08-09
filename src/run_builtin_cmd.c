@@ -12,6 +12,8 @@
 
 #include "minishell.h"
 
+static int	is_new_line_option(char *str);
+
 int	minishell_pwd(void)
 {
 	char	*cwd;
@@ -36,7 +38,7 @@ int	minishell_cd(char **split, t_mshell_data *data)
 		status = chdir(split[1]);
 	if (status == -1)
 	{
-		perror("chdir");
+		ft_putendl_fd("minishell: cd: chdir failed", 2);
 		return (1);
 	}
 	return (0);
@@ -49,7 +51,7 @@ int	minishell_echo(char **split)
 
 	i = 1;
 	newline = 1;
-	while (split[i] && ft_strncmp(split[i], "-n", 3) == 0)
+	while (split[i] && is_new_line_option(split[i]))
 	{
 		newline = 0;
 		i++;
@@ -65,6 +67,23 @@ int	minishell_echo(char **split)
 		ft_putstr_fd("\n", STDOUT_FILENO);
 	return (0);
 }
+
+static int	is_new_line_option(char *str)
+{
+	int	i;
+
+	if (!str)
+		return (0);
+	i = 0;
+	if (str[i] == '-')
+		i++;
+	while (str[i] == 'n')
+		i++;
+	if (str[i] == '\0' && i >= 2)
+		return (1);
+	return (0);
+}
+
 
 int	minishell_env(t_mshell_data *data)
 {
