@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:09:10 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/10 15:24:51 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/10 20:34:48 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,7 +37,7 @@ t_command		*create_commands_from_tokens(t_token *tokens, int *n_cmds,
 					t_mshell_data *data);
 char			*expand_variables(const char *str, t_mshell_data *data);
 char			*ft_getenv(const char *name, char **envp);
-t_token			*split_tokens(const char *input, t_token *tokens);
+t_token			*split_tokens(t_token *tokens);
 void			free_tokens(t_token *tokens);
 void			free_commands(t_command *cmds, int n_cmds);
 

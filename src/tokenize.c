@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:31 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/10 15:33:10 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/10 20:50:43 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,7 @@ static int		find_token_end(const char *input, int start, int len,
 					t_quote_state *token_quote);
 static t_token	create_token(const char *input, int start, int end,
 					t_quote_state token_quote);
-int				split_single_token(char *str, t_token *new_tokens, int *j);
+int				split_single_token(t_token token, t_token *new_tokens, int *j);
 
 t_token	*tokenize(const char *input)
 {
@@ -45,16 +45,38 @@ t_token	*tokenize(const char *input)
 	return (tokens);
 }
 
-t_token	*split_tokens(const char *input, t_token *tokens)
+ int	get_num_spaces(t_token *tokens)
+ {
+	int	num;
+	int	i;
+	int j;
+
+	num = 0;
+	i = 0;
+	while(tokens[i].content)
+	{
+		num++;
+		j = 0;
+		while (tokens[i].content[j])
+		{
+			if(tokens[i].content[j] == ' ')
+				num++;
+			j++;
+		}
+		i++;
+	}
+	return(num);
+ }
+
+t_token	*split_tokens(t_token *tokens)
 {
 	int		len;
 	t_token	*new_tokens;
 	int i;
 	int j;
 
-	if (!input)
-		return (NULL);
-	len = ft_strlen(input);
+	len = get_num_spaces(tokens);
+	// printf("token size = %i\n", len);
 	new_tokens = (t_token *)malloc(sizeof(t_token) * (len + 1));
 	if (!new_tokens)
 		return (NULL);
@@ -63,7 +85,7 @@ t_token	*split_tokens(const char *input, t_token *tokens)
 	j = 0;
 	while (tokens[i].content)
 	{
-		if (!split_single_token(tokens[i].content, new_tokens, &j))
+		if (!split_single_token(tokens[i], new_tokens, &j))
 		{
 			free(new_tokens);
 			return (NULL);
@@ -71,11 +93,12 @@ t_token	*split_tokens(const char *input, t_token *tokens)
 		i++;
 	}
 	new_tokens[j].content = NULL;
-	i = 0;
-	while (tokens[i].content)
-	{
-		printf("%s\n", tokens[i++].content);
-	}
+	// i = 0;
+	// while (new_tokens[i].content)
+	// {
+	// 	printf("%s %i\n", new_tokens[i].content, i);
+	// 	i++;
+	// }
 	return (new_tokens);
 }
 
@@ -96,17 +119,32 @@ int	find_next_space(char *str)
 	return (i);
 }
 
-int split_single_token(char *str, t_token *new_tokens, int *j)
+int split_single_token(t_token token, t_token *new_tokens, int *j)
 {
 	int	i;
 	int	len;
-
+	char *str;
+	
+	str = token.content;
 	i = 0;
 	while (str[i])
 	{
 		len = find_next_space(&str[i]);
-		ft_strlcpy(&str[i], new_tokens[*j++].content, len + 1);
+		if (len > 0)
+		{
+			new_tokens[*j].is_pipe = token.is_pipe;
+			new_tokens[*j].redir_type = token.redir_type;
+			new_tokens[*j].content = malloc(sizeof(char) * (len + 1));
+			ft_strlcpy(new_tokens[*j].content, &str[i], len + 1);
+			if (!new_tokens[*j].content)
+					return (0);
+			// printf("%s %s len = %i %i\n", &str[i], new_tokens[*j].content, len, *j);
+			(*j)++;
+		}
 		i += len;
+		// If we found a space, skip it
+		if (str[i] == ' ')
+			i++;
 	}
 	return (1);
 }
@@ -177,8 +215,8 @@ static int	find_token_end(const char *input, int start, int len,
 		update_quote_state(c, token_quote);
 		if (*token_quote == QUOTE_NONE)
 		{
-			if (c == ' ' || c == '\t' //|| c == '\'' || c == '"'
-				|| c == '|' || c == '<' || c == '>')
+			if (/*c == ' ' || c == '\t' || c == '\'' || c == '"'
+				||*/ c == '|' || c == '<' || c == '>')
 				return (i);
 		}
 		// else if ((*token_quote == QUOTE_SINGLE && c == '\'')

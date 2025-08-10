@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:35 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/10 16:24:41 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/10 20:51:27 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,7 +84,6 @@ t_command	create_command_from_tokens(t_token *tokens, int start, t_mshell_data *
 	arg_index = 0;
 	while (tokens[i].content && !tokens[i].is_pipe)
 	{
-		printf("%s\n", tokens[i].content);
 		if (tokens[i].redir_type != REDIR_NONE)
 		{
 			if (add_redirection(&(cmd.redirections), tokens, i, tokens[i + 1].content))
@@ -144,7 +143,6 @@ t_command	*create_commands_from_tokens(t_token *tokens, int *n_cmds, t_mshell_da
 		return (NULL);
 	}
 	*n_cmds = count_pipes(tokens) + 1;
-	printf("%i\n", *n_cmds);
 	commands = malloc(sizeof(t_command) * (*n_cmds));
 	if (!commands)
 	{
@@ -156,7 +154,6 @@ t_command	*create_commands_from_tokens(t_token *tokens, int *n_cmds, t_mshell_da
 	cmd_index = 0;
 	while (tokens[token_index].content && cmd_index < *n_cmds)
 	{
-		printf("cmd %s\n", tokens[token_index].content);
 		commands[cmd_index] = create_command_from_tokens(tokens, token_index, data);
 		if (!commands[cmd_index].args)
 		{
