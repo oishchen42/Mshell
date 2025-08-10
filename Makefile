@@ -5,8 +5,8 @@
 #                                                     +:+ +:+         +:+      #
 #    By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
-#    Created: Invalid date        by                   #+#    #+#              #
-#    Updated: 2025/07/29 10:57:39 by nmikuka          ###   ########.fr        #
+#    Created: 2025/05/19 20:34:46 by nmikuka           #+#    #+#              #
+#    Updated: 2025/08/07 23:52:22 by nmikuka          ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -20,8 +20,8 @@ INCLUDES := include
 
 # Compiler and flags
 CC := cc
-CFLAGS := -Wall -Wextra -Werror -I$(INCLUDES) -I$(LIBFT_DIR) #-I/opt/homebrew/opt/readline/include
-READLINE_LIB := -lreadline #-L/opt/homebrew/opt/readline/lib
+CFLAGS := -Wall -Wextra -Werror -I$(INCLUDES) -I$(LIBFT_DIR) -I/opt/homebrew/opt/readline/include
+READLINE_LIB := -lreadline -L/opt/homebrew/opt/readline/lib
 LIBFT = $(LIBFT_DIR)/libft.a
 
 # Library name
