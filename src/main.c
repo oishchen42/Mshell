@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/04 12:02:33 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/10 23:56:49 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/11 00:03:26 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,6 +71,7 @@ int	main(int argc, char *argv[], char *envp[])
 			{
 				ft_putendl_fd("error: unbalanced quotes", 2);
 				free(curr_cmd);
+				i++;
 				continue ;
 			}
 			parse_cmd(curr_cmd, &data);
