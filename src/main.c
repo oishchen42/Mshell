@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/04 12:02:33 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/10 23:29:49 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/10 23:56:49 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,7 @@
 int	main(int argc, char *argv[], char *envp[])
 {
 	char			*cmd;
+	char			*curr_cmd;
 	char			**cmd_split;
 	t_mshell_data	data;
 
@@ -52,18 +53,28 @@ int	main(int argc, char *argv[], char *envp[])
 			exit(data.exit_code);
 		}
 		cmd_split = ft_split(cmd, '\n');
+		free(cmd);
+		if (!cmd_split)
+			continue ;
 		int i = 0;
 		while(cmd_split[i])
 		{
 			add_history(cmd_split[i]);
-			cmd_split[i] = ft_strtrim(cmd_split[i], "\t\n ");
-			if (!check_quote_balance(cmd_split[i]))
+			curr_cmd = ft_strtrim(cmd_split[i], "\t\n ");
+			if (!curr_cmd)
 			{
-				write(STDERR_FILENO, "error: unbalanced quotes\n", 26);
-				free(cmd_split[i]);
+				ft_putendl_fd("error: malloc in ft_strtrim", 2);
+				i++;
+				continue;
+			}
+			if (!check_quote_balance(curr_cmd))
+			{
+				ft_putendl_fd("error: unbalanced quotes", 2);
+				free(curr_cmd);
 				continue ;
 			}
-			parse_cmd(cmd_split[i], &data);
+			parse_cmd(curr_cmd, &data);
+			free(curr_cmd);
 			if (!data.commands)
 			{
 				i++;
@@ -73,10 +84,7 @@ int	main(int argc, char *argv[], char *envp[])
 			free_commands(data.commands, data.n_cmds);
 			i++;
 		}
-		if (cmd)
-			free(cmd);
-		if (cmd_split)
-			free_split(cmd_split);
+		free_split(cmd_split);
 	}
 	free_split(data.env);
 	rl_clear_history();
