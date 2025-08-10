@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/04 12:02:33 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/09 00:17:32 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/11 00:03:26 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,8 +19,8 @@
 int	main(int argc, char *argv[], char *envp[])
 {
 	char			*cmd;
-	char			*promt;
-	// int				status;
+	char			*curr_cmd;
+	char			**cmd_split;
 	t_mshell_data	data;
 
 	(void) argc;
@@ -30,12 +30,10 @@ int	main(int argc, char *argv[], char *envp[])
 		return (EXIT_FAILURE);
 	data.exit_code = 0;
 	set_signals();
-	promt = "Minishell-1.0$ ";
 	while (1)
 	{
-		// promt = get_promt();
 		if (isatty(fileno(stdin)))
-			cmd = readline(promt);
+			cmd = readline("Minishell-1.0$ ");
 		else
 		{
 			char *line;
@@ -53,33 +51,42 @@ int	main(int argc, char *argv[], char *envp[])
 			free_split(data.env);
 			rl_clear_history();
 			exit(data.exit_code);
-        }
-		// if (promt)
-		// 	free(promt);
-		if (!check_quote_balance(cmd))
-		{
-			write(STDERR_FILENO, "error: unbalanced quotes\n", 26);
-			free(cmd);
-			continue ;
 		}
-		if (should_add_to_history(cmd))
-			add_history(cmd);
-		parse_cmd(cmd, &data);
-		if (cmd)
-			free(cmd);
-		if (!data.commands)
+		cmd_split = ft_split(cmd, '\n');
+		free(cmd);
+		if (!cmd_split)
 			continue ;
-		data.exit_code = run_cmds(&data);
-		free_commands(data.commands, data.n_cmds);
-		// if (!data.status)
-		// {
-		// 	printf("WE ARE IN DATA ERASER\n"); // DELETE
-		// 	free_split(data.env);
-		// 	break ;
-		// }
+		int i = 0;
+		while(cmd_split[i])
+		{
+			add_history(cmd_split[i]);
+			curr_cmd = ft_strtrim(cmd_split[i], "\t\n ");
+			if (!curr_cmd)
+			{
+				ft_putendl_fd("error: malloc in ft_strtrim", 2);
+				i++;
+				continue;
+			}
+			if (!check_quote_balance(curr_cmd))
+			{
+				ft_putendl_fd("error: unbalanced quotes", 2);
+				free(curr_cmd);
+				i++;
+				continue ;
+			}
+			parse_cmd(curr_cmd, &data);
+			free(curr_cmd);
+			if (!data.commands)
+			{
+				i++;
+				continue ;
+			}
+			data.exit_code = run_cmds(&data);
+			free_commands(data.commands, data.n_cmds);
+			i++;
+		}
+		free_split(cmd_split);
 	}
-	// if (WIFEXITED(status))
-	// 	return (WEXITSTATUS(status));
 	free_split(data.env);
 	rl_clear_history();
 	return (data.exit_code);

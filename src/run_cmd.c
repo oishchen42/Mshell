@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 16:42:03 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/09 13:22:00 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/09 23:20:31 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -127,10 +127,10 @@ int	run_cmds(t_mshell_data *mshell_struct)
 // check if path is a valid directory, exclude . and .. dirs
 int is_directory(const char *path)
 {
-    struct stat statbuf;
+    struct stat	statbuf;
 
-    if (stat(path, &statbuf) != 0)
-        return (0);
+	if (stat(path, &statbuf) != 0)
+		return (0);
 	if (ft_strncmp(path, ".", 2) == 0 || ft_strncmp(path, "..", 3) == 0)
 		return (0);
     return S_ISDIR(statbuf.st_mode);

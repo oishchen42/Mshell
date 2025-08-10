@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/26 23:43:39 by zirael            #+#    #+#             */
-/*   Updated: 2025/08/04 17:24:05 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/10 14:14:36 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,19 +22,26 @@ char	*expand_variables(const char *str, t_mshell_data *data)
 	t_buffer	result;
 	int			i;
 	size_t		j;
+	t_quote_state	quote_state;
 
 	result.size = ft_strlen(str) * 4;
 	result.str = malloc(result.size + 1);
+	ft_bzero(result.str, result.size + 1);
 	if (!result.str)
 		return (NULL);
 	i = 0;
 	j = 0;
+	quote_state = QUOTE_NONE;
 	while (str[i])
 	{
-		if (str[i] == '$' && str[i + 1] && is_var_start_char(str[i + 1]))
-			i += expand_one_variable(&str[i], data->env, &result, &j);
-		else if (str[i] == '$' && str[i + 1] == '?')
+		update_quote_state(str[i], &quote_state);
+		if (quote_state != QUOTE_SINGLE
+			&& str[i] == '$' && str[i + 1] && is_var_start_char(str[i + 1]))
+				i += expand_one_variable(&str[i], data->env, &result, &j);
+		else if (quote_state != QUOTE_SINGLE && str[i] == '$' && str[i + 1] == '?')
 			i += get_exit_code(data->exit_code, &result, &j);
+		else if (quote_state == QUOTE_NONE && str[i] == '$' && (str[i + 1] == '"' || str[i + 1] == '\''))
+			i++;
 		else
 		{
 			if (!ensure_buffer_capacity(&result, j + 1))
@@ -44,6 +51,37 @@ char	*expand_variables(const char *str, t_mshell_data *data)
 	}
 	result.str[j] = '\0';
 	return (result.str);
+}
+
+int	update_quote_state(const char c, t_quote_state *quote_state)
+{
+	if (c == '"')
+	{
+		if (*quote_state == QUOTE_DOUBLE)
+		{
+			*quote_state = QUOTE_NONE;
+			return (1);
+		}
+		else if (*quote_state == QUOTE_NONE)
+		{
+			*quote_state = QUOTE_DOUBLE;
+			return (1);
+		}
+	}
+	if (c == '\'')
+	{
+		if (*quote_state == QUOTE_SINGLE)
+		{
+			*quote_state = QUOTE_NONE;
+			return (1);
+		}
+		else if (*quote_state == QUOTE_NONE)
+		{
+			*quote_state = QUOTE_SINGLE;
+			return (1);
+		}
+	}
+	return (0);
 }
 
 static int	get_exit_code(int exit_code, t_buffer *result, size_t *j)
