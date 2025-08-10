@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/04 12:02:33 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/09 00:17:32 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/10 23:29:49 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,8 +19,7 @@
 int	main(int argc, char *argv[], char *envp[])
 {
 	char			*cmd;
-	char			*promt;
-	// int				status;
+	char			**cmd_split;
 	t_mshell_data	data;
 
 	(void) argc;
@@ -30,12 +29,10 @@ int	main(int argc, char *argv[], char *envp[])
 		return (EXIT_FAILURE);
 	data.exit_code = 0;
 	set_signals();
-	promt = "Minishell-1.0$ ";
 	while (1)
 	{
-		// promt = get_promt();
 		if (isatty(fileno(stdin)))
-			cmd = readline(promt);
+			cmd = readline("Minishell-1.0$ ");
 		else
 		{
 			char *line;
@@ -53,33 +50,34 @@ int	main(int argc, char *argv[], char *envp[])
 			free_split(data.env);
 			rl_clear_history();
 			exit(data.exit_code);
-        }
-		// if (promt)
-		// 	free(promt);
-		if (!check_quote_balance(cmd))
-		{
-			write(STDERR_FILENO, "error: unbalanced quotes\n", 26);
-			free(cmd);
-			continue ;
 		}
-		if (should_add_to_history(cmd))
-			add_history(cmd);
-		parse_cmd(cmd, &data);
+		cmd_split = ft_split(cmd, '\n');
+		int i = 0;
+		while(cmd_split[i])
+		{
+			add_history(cmd_split[i]);
+			cmd_split[i] = ft_strtrim(cmd_split[i], "\t\n ");
+			if (!check_quote_balance(cmd_split[i]))
+			{
+				write(STDERR_FILENO, "error: unbalanced quotes\n", 26);
+				free(cmd_split[i]);
+				continue ;
+			}
+			parse_cmd(cmd_split[i], &data);
+			if (!data.commands)
+			{
+				i++;
+				continue ;
+			}
+			data.exit_code = run_cmds(&data);
+			free_commands(data.commands, data.n_cmds);
+			i++;
+		}
 		if (cmd)
 			free(cmd);
-		if (!data.commands)
-			continue ;
-		data.exit_code = run_cmds(&data);
-		free_commands(data.commands, data.n_cmds);
-		// if (!data.status)
-		// {
-		// 	printf("WE ARE IN DATA ERASER\n"); // DELETE
-		// 	free_split(data.env);
-		// 	break ;
-		// }
+		if (cmd_split)
+			free_split(cmd_split);
 	}
-	// if (WIFEXITED(status))
-	// 	return (WEXITSTATUS(status));
 	free_split(data.env);
 	rl_clear_history();
 	return (data.exit_code);

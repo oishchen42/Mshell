@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:31 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/10 20:50:43 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/10 23:22:53 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -160,9 +160,6 @@ static int	parse_tokens(const char *input, int len, t_token *tokens)
 	i = 0;
 	while (i < len)
 	{
-		i = skip_whitespace(input, i, len);
-		if (i >= len)
-			break ;
 		end = find_token_end(input, i, len, &token_quote);
 		tokens[token_count] = create_token(input, i, end, token_quote);
 		if (!tokens[token_count].content)
