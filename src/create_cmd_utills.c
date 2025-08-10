@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:35 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/09 00:48:52 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/10 16:24:41 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,86 +27,27 @@ int	count_tokens_until_pipe(t_token *tokens, int start)
 	return (i - start);
 }
 
-
-// Function to handle dollar sign suppression logic
-void suppress_trailing_dollar(char *str, t_token *current_token, t_token *next_token)
+void	suppress_quotes(char *str)
 {
-	int len;
+	int	i;
+	int	j;
+	t_quote_state quote_state;
+	char c;
 
-	if (!next_token)
-		return ;
-	if (str && !current_token->ends_with_space && next_token->content && 
-		current_token->quote_state == QUOTE_NONE)
+	i = 0;
+	j = 0;
+	quote_state = QUOTE_NONE;
+	while (str[i])
 	{
-		len = ft_strlen(str);
-		if (str[len - 1] == '$')
-			str[len - 1] = '\0';
-	}
-}
-
-// New function to handle token expansion and processing
-char *process_token_content(t_token *token, t_token *next_token, t_mshell_data *data)
-{
-    char *str;
-    
-    if (token->quote_state == QUOTE_NONE && (ft_strncmp(token->content, "~", 2) == 0
-            || ft_strncmp(token->content, "~/", 2) == 0))
-        str = ft_strjoin(ft_getenv("HOME", data->env), &(token->content)[1]);
-    else if (token->quote_state != QUOTE_SINGLE && ft_strchr(token->content, '$'))
-    {
-        str = expand_variables(token->content, data);
-		suppress_trailing_dollar(str, token, next_token);
-    }
-    else
-        str = ft_strdup(token->content);
-    return (str);
-}
-
-char	*add_or_concat_arg(char *cmd, char *curr_token)
-{
-	char	*res;
-
-	res = NULL;
-    if (cmd)
-    {
-        res = ft_strjoin(cmd, curr_token);
-        free(cmd);
-		if (curr_token)
-	        free(curr_token); 
-		if (!res)
+		c = str[i];
+		if (update_quote_state(c, &quote_state))
 		{
-			ft_putendl_fd("minishell: ft_srtjoin: command creation failed", 2);
-			return (NULL);
+			i++;
+			continue;
 		}
+		str[j++] = str[i++];
 	}
-    else
-        res = curr_token;
-	// printf("%s\n", res);
-    return (res);
-}
-
-// Function that parses tokens, connects them if no space, and expands variables
-char *parse_and_expand_tokens(t_token *tokens, int *start_index, t_mshell_data *data)
-{
-	int		i;
-	char	*res;
-	char	*curr_token;
-
-	res = NULL;
-	i = *start_index;
-	while (tokens[i].content)
-	{
-		curr_token = process_token_content(&tokens[i], &tokens[i+1], data);
-		res = add_or_concat_arg(res, curr_token);
-		if (!res)
-			return (NULL);
-		if (tokens[i].ends_with_space || !tokens[i + 1].content
-			|| tokens[i + 1].is_pipe || tokens[i + 1].redir_type)
-			break ;
-		i++;
-	}
-	*start_index = i + 1;
-	return (res);
+	str[j] = '\0';
 }
 
 /**
@@ -118,7 +59,7 @@ t_command	create_command_from_tokens(t_token *tokens, int start, t_mshell_data *
 	int			i;
 	int			arg_index;
 	int			token_count;
-	char		*path;
+	// char		*path;
 	
 	cmd.args = NULL;
 	if (tokens[start].is_pipe)
@@ -143,12 +84,10 @@ t_command	create_command_from_tokens(t_token *tokens, int start, t_mshell_data *
 	arg_index = 0;
 	while (tokens[i].content && !tokens[i].is_pipe)
 	{
+		printf("%s\n", tokens[i].content);
 		if (tokens[i].redir_type != REDIR_NONE)
 		{
-			int j = i;
-			i++;
-			path = parse_and_expand_tokens(tokens, &i, data);
-			if (add_redirection(&(cmd.redirections), tokens, j, path))
+			if (add_redirection(&(cmd.redirections), tokens, i, tokens[i + 1].content))
 			{
 				ft_lstclear(&(cmd).redirections, free_redir_content);
 				free_command(&cmd);
@@ -156,16 +95,17 @@ t_command	create_command_from_tokens(t_token *tokens, int start, t_mshell_data *
 				data->exit_code = 2;
 				return (cmd);
 			}
-			// i += 2;
+			i += 2;
 			continue ;
 		}
-		cmd.args[arg_index] = parse_and_expand_tokens(tokens, &i, data);
+		cmd.args[arg_index] = ft_strdup(tokens[i].content);
 		if (!cmd.args[arg_index])
 		{
 			ft_lstclear(&(cmd).redirections, free_redir_content);
 			free_command(&cmd);
 			return (cmd);
 		}
+		i++;
 		arg_index++;
 	}
 	cmd.args[arg_index] = NULL;
@@ -204,6 +144,7 @@ t_command	*create_commands_from_tokens(t_token *tokens, int *n_cmds, t_mshell_da
 		return (NULL);
 	}
 	*n_cmds = count_pipes(tokens) + 1;
+	printf("%i\n", *n_cmds);
 	commands = malloc(sizeof(t_command) * (*n_cmds));
 	if (!commands)
 	{
@@ -215,6 +156,7 @@ t_command	*create_commands_from_tokens(t_token *tokens, int *n_cmds, t_mshell_da
 	cmd_index = 0;
 	while (tokens[token_index].content && cmd_index < *n_cmds)
 	{
+		printf("cmd %s\n", tokens[token_index].content);
 		commands[cmd_index] = create_command_from_tokens(tokens, token_index, data);
 		if (!commands[cmd_index].args)
 		{

@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:31 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/07 20:17:54 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/10 15:33:10 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,7 @@ static int		find_token_end(const char *input, int start, int len,
 					t_quote_state *token_quote);
 static t_token	create_token(const char *input, int start, int end,
 					t_quote_state token_quote);
+int				split_single_token(char *str, t_token *new_tokens, int *j);
 
 t_token	*tokenize(const char *input)
 {
@@ -42,6 +43,72 @@ t_token	*tokenize(const char *input)
 	// 	printf("%s\n", tokens[i++].content);
 	// }
 	return (tokens);
+}
+
+t_token	*split_tokens(const char *input, t_token *tokens)
+{
+	int		len;
+	t_token	*new_tokens;
+	int i;
+	int j;
+
+	if (!input)
+		return (NULL);
+	len = ft_strlen(input);
+	new_tokens = (t_token *)malloc(sizeof(t_token) * (len + 1));
+	if (!new_tokens)
+		return (NULL);
+	ft_bzero(new_tokens, sizeof(t_token) * (len + 1));
+	i = 0;
+	j = 0;
+	while (tokens[i].content)
+	{
+		if (!split_single_token(tokens[i].content, new_tokens, &j))
+		{
+			free(new_tokens);
+			return (NULL);
+		}
+		i++;
+	}
+	new_tokens[j].content = NULL;
+	i = 0;
+	while (tokens[i].content)
+	{
+		printf("%s\n", tokens[i++].content);
+	}
+	return (new_tokens);
+}
+
+int	find_next_space(char *str)
+{
+	int				i;
+	t_quote_state	quote_state;
+
+	quote_state = QUOTE_NONE;
+	i = 0;
+	while (str[i])
+	{
+		update_quote_state(str[i], &quote_state);
+		if (str[i] == ' ' && quote_state == QUOTE_NONE)
+			return (i);
+		i++;
+	}
+	return (i);
+}
+
+int split_single_token(char *str, t_token *new_tokens, int *j)
+{
+	int	i;
+	int	len;
+
+	i = 0;
+	while (str[i])
+	{
+		len = find_next_space(&str[i]);
+		ft_strlcpy(&str[i], new_tokens[*j++].content, len + 1);
+		i += len;
+	}
+	return (1);
 }
 
 static int	parse_tokens(const char *input, int len, t_token *tokens)
@@ -107,15 +174,16 @@ static int	find_token_end(const char *input, int start, int len,
 	while (i < len)
 	{
 		c = input[i];
+		update_quote_state(c, token_quote);
 		if (*token_quote == QUOTE_NONE)
 		{
-			if (c == ' ' || c == '\t' || c == '\'' || c == '"'
+			if (c == ' ' || c == '\t' //|| c == '\'' || c == '"'
 				|| c == '|' || c == '<' || c == '>')
 				return (i);
 		}
-		else if ((*token_quote == QUOTE_SINGLE && c == '\'')
-			|| (*token_quote == QUOTE_DOUBLE && c == '"'))
-			return (i + 1);
+		// else if ((*token_quote == QUOTE_SINGLE && c == '\'')
+		// 	|| (*token_quote == QUOTE_DOUBLE && c == '"'))
+		// 	return (i + 1);
 		i++;
 	}
 	return (i);
@@ -128,15 +196,15 @@ static t_token	create_token(const char *input, int start, int end,
 	int		token_len;
 
 	new_token.content = NULL;
-	new_token.quote_state = token_quote;
+	// new_token.quote_state = token_quote;
 	new_token.redir_type = REDIR_NONE;
 	new_token.is_pipe = 0;
-	new_token.ends_with_space = input[end] && ft_isspace(input[end]);
-	if (token_quote != QUOTE_NONE)
-	{
-		start++;
-		end--;
-	}
+	// new_token.ends_with_space = input[end] && ft_isspace(input[end]);
+	// if (token_quote != QUOTE_NONE)
+	// {
+	// 	start++;
+	// 	end--;
+	// }
 	token_len = end - start;
 	new_token.content = malloc(token_len + 1);
 	if (!new_token.content)
