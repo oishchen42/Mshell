@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 17:11:02 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/10 23:41:18 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/11 19:09:44 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,7 @@ int	parse_cmd(char *cmd, t_mshell_data *data)
 	i = 0;
 	while (tokens_split[i].content)
 	{
-		suppress_quotes(tokens_split[i].content);
+		suppress_quotes(tokens_split[i].content, &tokens_split[i].has_quotes);
 		i++;
 	}
 	if (!tokens_split)

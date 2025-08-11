@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:35 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/10 20:51:27 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/11 19:09:18 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,7 +27,7 @@ int	count_tokens_until_pipe(t_token *tokens, int start)
 	return (i - start);
 }
 
-void	suppress_quotes(char *str)
+void	suppress_quotes(char *str, int *has_quotes)
 {
 	int	i;
 	int	j;
@@ -37,11 +37,13 @@ void	suppress_quotes(char *str)
 	i = 0;
 	j = 0;
 	quote_state = QUOTE_NONE;
+	*has_quotes = 0;
 	while (str[i])
 	{
 		c = str[i];
 		if (update_quote_state(c, &quote_state))
 		{
+			*has_quotes = 1;
 			i++;
 			continue;
 		}

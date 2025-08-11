@@ -6,13 +6,13 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/21 21:22:57 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/08 19:48:05 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/11 19:14:15 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "tokenize.h"
 
-static	t_redir	*create_redir(t_redir_type type, char *filename);
+static	t_redir	*create_redir(t_redir_type type, char *filename, int has_quotes);
 int		is_valid_path_string(const char *path);
 
 t_redir_type	get_redir_type(const char *token)
@@ -42,7 +42,7 @@ int	add_redirection(t_list **redirections, t_token *tokens, int i, char *path)
 		printf("Error: missing filename after '%s'\n", tokens[i].content);
 		return (1);
 	}
-	redir_data = create_redir(tokens[i].redir_type, path);
+	redir_data = create_redir(tokens[i].redir_type, path, tokens[i + 1].has_quotes);
 	if (!redir_data)
 	{
 		printf("Error: failed to create redirection data\n");
@@ -59,7 +59,7 @@ int	add_redirection(t_list **redirections, t_token *tokens, int i, char *path)
 	return (0);
 }
 
-static t_redir	*create_redir(t_redir_type type, char *filename)
+static t_redir	*create_redir(t_redir_type type, char *filename, int has_quotes)
 {
 	t_redir	*redir;
 
@@ -73,6 +73,7 @@ static t_redir	*create_redir(t_redir_type type, char *filename)
 		free(redir);
 		return (NULL);
 	}
+	redir->has_quotes = has_quotes;
 	redir->heredoc_delimiter = NULL;
 	if (type == REDIR_HEREDOC)
 		redir->heredoc_delimiter = ft_strdup(filename);

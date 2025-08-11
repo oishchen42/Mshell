@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:09:10 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/10 20:34:48 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/11 19:09:33 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,8 +31,7 @@ char			*duplicate_buffer_size(char *buffer, size_t *buffer_size);
 t_token			*tokenize(const char *input);
 int				check_quote_balance(const char *input);
 int				update_quote_state(const char c, t_quote_state *quote_state);
-int				skip_whitespace(const char *input, int i, int len);
-void			suppress_quotes(char *str);
+void			suppress_quotes(char *str, int *has_quotes);
 t_command		*create_commands_from_tokens(t_token *tokens, int *n_cmds,
 					t_mshell_data *data);
 char			*expand_variables(const char *str, t_mshell_data *data);

@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/31 12:47:52 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/10 00:21:40 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/11 19:07:42 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,16 +35,18 @@ typedef enum redir_type
 typedef struct s_token
 {
 	char	*content;
-	// int		quote_state;
 	int		redir_type;
 	int		is_pipe;
+	int		has_quotes;
 }	t_token;
 
 typedef struct s_redir
 {
 	t_redir_type	type;
+	int				is_last_redir;
 	char			*filename;
 	char			*heredoc_delimiter;
+	int				has_quotes;
 }	t_redir;
 
 typedef struct s_command
