@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:31 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/10 23:22:53 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/11 23:42:50 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,7 @@ t_token	*tokenize(const char *input)
 		j = 0;
 		while (tokens[i].content[j])
 		{
-			if(tokens[i].content[j] == ' ')
+			if(ft_isspace(tokens[i].content[j]))
 				num++;
 			j++;
 		}
@@ -112,7 +112,7 @@ int	find_next_space(char *str)
 	while (str[i])
 	{
 		update_quote_state(str[i], &quote_state);
-		if (str[i] == ' ' && quote_state == QUOTE_NONE)
+		if (ft_isspace(str[i]) && quote_state == QUOTE_NONE)
 			return (i);
 		i++;
 	}
@@ -142,8 +142,7 @@ int split_single_token(t_token token, t_token *new_tokens, int *j)
 			(*j)++;
 		}
 		i += len;
-		// If we found a space, skip it
-		if (str[i] == ' ')
+		if (ft_isspace(str[i]))
 			i++;
 	}
 	return (1);
