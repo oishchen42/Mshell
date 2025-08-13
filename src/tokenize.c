@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:31 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/11 23:42:50 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/13 10:18:10 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,7 @@ static t_token	create_token(const char *input, int start, int end,
 					t_quote_state token_quote);
 int				split_single_token(t_token token, t_token *new_tokens, int *j);
 
-t_token	*tokenize(const char *input)
+t_token	*split_pipes_and_redirs(const char *input)
 {
 	int		len;
 	t_token	*tokens;
@@ -68,7 +68,7 @@ t_token	*tokenize(const char *input)
 	return(num);
  }
 
-t_token	*split_tokens(t_token *tokens)
+t_token	*split_args_by_space(t_token *tokens)
 {
 	int		len;
 	t_token	*new_tokens;

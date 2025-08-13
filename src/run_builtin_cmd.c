@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/07 17:24:02 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/08 23:46:20 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/12 19:28:53 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -125,7 +125,7 @@ void	minishell_exit(char **cmd, t_mshell_data *data)
 		if (!is_numeric(cmd[1]))
 		{
 			ft_putstr_fd("minishell: exit: numeric argument required\n", 2);
-			data->exit_code = 255;
+			data->exit_code = ERR_NUM_ARG_REQUIRED;
 		}
 		else if (cmd[2])
 		{

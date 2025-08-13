@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/06 13:34:42 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/11 17:19:48 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/13 13:09:14 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,8 @@ char	*get_exec_cmd(char *cmd, char **env, int *err_code);
 void	exit_with_error(char *msg, const char *obj, int exit_code);
 void	exit_with_error_and_free(char *msg, char **obj, int exit_code);
 
-void	handle_heredoc(char *heredoc_name, const char *delimiter, t_mshell_data *data, int should_expand);
+void	handle_heredoc(char *heredoc_name, const char *delimiter,
+			t_mshell_data *data, int should_expand);
 int		handle_redirections(t_list *redirs, t_mshell_data *data);
 int		wait_for_child_procs(int pids[], int size);
 
@@ -56,7 +57,7 @@ void	minishell_exit(char **cmd, t_mshell_data *data);
 int		minishell_unset(char **split, t_mshell_data *data);
 
 // signals
-void	set_signals();
+void	set_signals(void);
 
 // cmd exe functions
 // void	print_arr(char *arr[]);
@@ -70,8 +71,8 @@ void	set_signals();
 	2) env variable is found
 		returns env variable index
 */
-int	find_env(char *keyvalue,  char **env);
-int find_env_by_key(char *key, char **env, int key_len);
+int		find_env(char *keyvalue, char **env);
+int		find_env_by_key(char *key, char **env, int key_len);
 
 char	**ft_realloc(char **env, size_t *buffer_size);
 
@@ -89,6 +90,7 @@ int		is_var_body_char(int c);
 int		is_valid_key(char *key_value, int is_export);
 
 int		should_add_to_history(const char *line);
+int		has_forbidden_chars(const char *input);
 
 void	free_env(t_mshell_data *data);
 

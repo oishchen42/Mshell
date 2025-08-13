@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/21 21:22:57 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/11 19:14:15 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/12 16:41:36 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,6 +36,10 @@ int	add_redirection(t_list **redirections, t_token *tokens, int i, char *path)
 	t_list	*new_node;
 
 	if (!redirections || !tokens || !tokens[i].content || !is_valid_path_string(path))
+		return (1);
+	if (!tokens[i + 1].content)
+		return (1);
+	if (tokens[i + 1].redir_type != REDIR_NONE || tokens[i + 1].is_pipe)
 		return (1);
 	if (!path)
 	{
@@ -96,7 +100,7 @@ void	free_redir_content(void *content)
 // Check if input is a syntactically valid path (no shell metacharacters)
 int is_forbidden_char(char c)
 {
-    const char *forbidden = "<>|&;*?$`'\"\\(){}[]!";
+    const char *forbidden = "`!";
     return ft_strchr(forbidden, c) != NULL;
 }
 
