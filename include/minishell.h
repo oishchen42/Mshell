@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/06 13:34:42 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/13 13:09:14 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/13 20:00:28 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -85,6 +85,7 @@ char	**ft_realloc(char **env, size_t *buffer_size);
 */
 int		init_data_env(t_mshell_data *data, char **envp);
 
+int		add_var(t_mshell_data *data, char *keyvalue);
 int		is_var_start_char(int c);
 int		is_var_body_char(int c);
 int		is_valid_key(char *key_value, int is_export);

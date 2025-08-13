@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 18:47:11 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/09 00:09:35 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/13 14:55:01 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,7 +93,7 @@ void	exit_with_error(char *msg, const char *obj, int exit_code)
 void	exit_with_error_and_free(char *msg, char **obj, int exit_code)
 {
 	// if (!obj)
-		ft_putendl_fd(msg, 2);
+	ft_putendl_fd(msg, 2);
 	// else
 	// {
 	// 	printf("pipe: %s: %s\n", obj[0], msg);

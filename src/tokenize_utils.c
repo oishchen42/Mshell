@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/25 13:43:18 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/13 13:27:25 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/13 14:14:33 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,17 +56,4 @@ int	has_forbidden_chars(const char *input)
 		input++;
 	}
 	return (0);
-}
-
-void	free_tokens(t_token *tokens)
-{
-	int	i;
-
-	i = 0;
-	while (tokens[i].content)
-	{
-		free(tokens[i].content);
-		i++;
-	}
-	free(tokens);
 }

@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   general_utils.c                                    :+:      :+:    :+:   */
+/*   builtin_utils.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/13 15:41:03 by oishchen          #+#    #+#             */
-/*   Updated: 2025/08/05 00:17:46 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/13 19:20:14 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,10 +20,9 @@ int	find_env(char *keyvalue, char **env)
 
 	if (!keyvalue || !env)
 		return (-1);
-
 	key_end = ft_strnstr(keyvalue, "+=", ft_strlen(keyvalue));
 	if (key_end)
-        key_len = key_end - keyvalue;
+		key_len = key_end - keyvalue;
 	else
 	{
 		key_end = ft_strchr(keyvalue, '=');
@@ -117,7 +116,8 @@ int	is_valid_key(char *key_value, int is_export)
 		i++;
 	if (key_value[i] == '\0')
 		return (1);
-	if (is_export && (key_value[i] == '=' || ft_strncmp(&key_value[i], "+=", 2) == 0))
+	if (is_export && (key_value[i] == '='
+			|| ft_strncmp(&key_value[i], "+=", 2) == 0))
 		return (1);
 	return (0);
 }
