@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/31 12:47:52 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/11 19:07:42 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/14 16:36:48 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,6 +58,7 @@ typedef struct s_command
 typedef struct s_buffer
 {
 	char	*str;
+	size_t	curr_pos;
 	size_t	size;
 }	t_buffer;
 

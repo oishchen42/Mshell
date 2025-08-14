@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/04 12:02:33 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/11 00:03:26 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/13 13:24:34 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,17 +15,18 @@
 
 // static char	*get_promt(void);
 // static char	*get_curr_dir(void);
+static void	process_user_input(char *user_input, t_mshell_data *data);
+static int	process_single_command_line(char *cmd_line, t_mshell_data *data);
+static int	validate_command_line(char *cmd);
+static int	execute_command_line(char *cmd, t_mshell_data *data);
 
 int	main(int argc, char *argv[], char *envp[])
 {
-	char			*cmd;
-	char			*curr_cmd;
-	char			**cmd_split;
 	t_mshell_data	data;
+	char			*user_input;
 
 	(void) argc;
 	(void) argv;
-	(void) envp;
 	if (init_data_env(&data, envp) == EXIT_FAILURE)
 		return (EXIT_FAILURE);
 	data.exit_code = 0;
@@ -33,63 +34,106 @@ int	main(int argc, char *argv[], char *envp[])
 	while (1)
 	{
 		if (isatty(fileno(stdin)))
-			cmd = readline("Minishell-1.0$ ");
+			user_input = readline("Minishell-1.0$ ");
 		else
 		{
-			char *line;
+			char	*line;
 			line = get_next_line(fileno(stdin));
 			if (!line)
-				cmd = NULL;
+				user_input = NULL;
 			else
 			{
-				cmd = ft_strtrim(line, "\n");
+				user_input = ft_strtrim(line, "\n");
 				free(line);
 			}
 		}
-		if (!cmd)
+		if (!user_input)
 		{
 			free_split(data.env);
 			rl_clear_history();
 			exit(data.exit_code);
 		}
-		cmd_split = ft_split(cmd, '\n');
-		free(cmd);
-		if (!cmd_split)
-			continue ;
-		int i = 0;
-		while(cmd_split[i])
-		{
-			add_history(cmd_split[i]);
-			curr_cmd = ft_strtrim(cmd_split[i], "\t\n ");
-			if (!curr_cmd)
-			{
-				ft_putendl_fd("error: malloc in ft_strtrim", 2);
-				i++;
-				continue;
-			}
-			if (!check_quote_balance(curr_cmd))
-			{
-				ft_putendl_fd("error: unbalanced quotes", 2);
-				free(curr_cmd);
-				i++;
-				continue ;
-			}
-			parse_cmd(curr_cmd, &data);
-			free(curr_cmd);
-			if (!data.commands)
-			{
-				i++;
-				continue ;
-			}
-			data.exit_code = run_cmds(&data);
-			free_commands(data.commands, data.n_cmds);
-			i++;
-		}
-		free_split(cmd_split);
+		process_user_input(user_input, &data);
+		free(user_input);
 	}
 	free_split(data.env);
 	rl_clear_history();
 	return (data.exit_code);
+}
+
+static void	process_user_input(char *user_input, t_mshell_data *data)
+{
+	char	**cmd_lines;
+	int		i;
+
+	cmd_lines = ft_split(user_input, '\n');
+	if (!cmd_lines)
+	{
+		ft_putendl_fd("error: cmd_lines: malloc in ft_split failed", 42);
+		return ;
+	}
+	i = 0;
+	while (cmd_lines[i])
+	{
+		if (process_single_command_line(cmd_lines[i], data) == -1)
+		{
+			i++;
+			continue ;
+		}
+		i++;
+	}
+	free_split(cmd_lines);
+}
+
+static int	process_single_command_line(char *cmd_line, t_mshell_data *data)
+{
+	char	*curr_cmd;
+
+	add_history(cmd_line);
+	curr_cmd = ft_strtrim(cmd_line, "\t\n ");
+	if (!curr_cmd)
+	{
+		ft_putendl_fd("error: curr_cmd: malloc in ft_strtrim failed", 42);
+		return (-1);
+	}
+	if (!validate_command_line(curr_cmd))
+	{
+		data->exit_code = 42;
+		free(curr_cmd);
+		return (-1);
+	}
+	if (execute_command_line(curr_cmd, data) == -1)
+	{
+		free(curr_cmd);
+		return (-1);
+	}
+	free(curr_cmd);
+	return (0);
+}
+
+static int	validate_command_line(char *cmd)
+{
+	if (!check_quote_balance(cmd))
+	{
+		ft_putendl_fd("minishell: error: unbalanced quotes", 2);
+		return (0);
+	}
+	if (has_forbidden_chars(cmd))
+	{
+		ft_putendl_fd("minishell: error: \\, ; and ~ are not implemented", 2);
+		return (0);
+	}
+	return (1);
+}
+
+static int	execute_command_line(char *cmd, t_mshell_data *data)
+{
+	parse_cmd(cmd, data);
+	if (!data->commands)
+		return (-1);
+	data->exit_code = run_cmds(data);
+	free_commands(data->commands, data->n_cmds);
+	return (0);
 }
 
 // static char	*get_promt(void)
