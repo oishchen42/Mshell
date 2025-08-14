@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 15:38:39 by oishchen          #+#    #+#             */
-/*   Updated: 2025/08/13 19:11:07 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/14 16:46:36 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,14 +70,4 @@ static char	**remove_environment_variable(char *arg, t_mshell_data *data)
 	data->env_len--;
 	data->env[data->env_len] = NULL;
 	return (data->env);
-}
-
-int	is_var_start_char(int c)
-{
-	return (ft_isalpha(c) || c == '_');
-}
-
-int	is_var_body_char(int c)
-{
-	return (ft_isalnum(c) || c == '_');
 }
