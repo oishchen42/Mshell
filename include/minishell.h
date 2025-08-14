@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/06 13:34:42 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/08 23:19:17 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/11 17:19:48 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,8 +42,8 @@ char	*get_exec_cmd(char *cmd, char **env, int *err_code);
 void	exit_with_error(char *msg, const char *obj, int exit_code);
 void	exit_with_error_and_free(char *msg, char **obj, int exit_code);
 
-void	handle_heredoc(char *heredoc_name, const char *delimiter);
-int		handle_redirections(t_list *redirs);
+void	handle_heredoc(char *heredoc_name, const char *delimiter, t_mshell_data *data, int should_expand);
+int		handle_redirections(t_list *redirs, t_mshell_data *data);
 int		wait_for_child_procs(int pids[], int size);
 
 int		parse_builtin(t_command cmd, t_mshell_data *data);

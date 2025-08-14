@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 16:42:03 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/09 23:20:31 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/11 13:36:50 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,7 +66,7 @@ int	run_cmds(t_mshell_data *mshell_struct)
 	{
 		if (save_std_fds(&saved_stdin, &saved_stdout) == -1)
 			return (EXIT_FAILURE);
-		if (handle_redirections(mshell_struct->commands[0].redirections) == -1)
+		if (handle_redirections(mshell_struct->commands[0].redirections, mshell_struct) == -1)
 		{
 			restore_std_fds(saved_stdin, saved_stdout);
 			return (EXIT_FAILURE);
@@ -142,7 +142,7 @@ void	run_single_cmd(t_command command, t_mshell_data *mshell_struct)
 	int		err_code;
 	int		builtin_status;
 
-	if (handle_redirections(command.redirections) == -1)
+	if (handle_redirections(command.redirections, mshell_struct) == -1)
 		exit (1);
 	if (!command.args || !command.args[0])
 		exit(0);
