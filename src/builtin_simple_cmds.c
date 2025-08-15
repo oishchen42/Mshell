@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/07 17:24:02 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 20:00:43 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 23:35:20 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -101,6 +101,7 @@ void	minishell_exit(char **cmd, t_mshell_data *data)
 	}
 	if (isatty(STDIN_FILENO))
 		printf("exit %i\n", data->exit_code);
+	free_split(data->cmd_lines);
 	free_split(data->env);
 	free_commands(data->commands, data->n_cmds);
 	rl_clear_history();

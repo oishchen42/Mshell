@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/04 12:02:33 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/13 13:24:34 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 23:37:36 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,26 +63,25 @@ int	main(int argc, char *argv[], char *envp[])
 
 static void	process_user_input(char *user_input, t_mshell_data *data)
 {
-	char	**cmd_lines;
 	int		i;
 
-	cmd_lines = ft_split(user_input, '\n');
-	if (!cmd_lines)
+	data->cmd_lines = ft_split(user_input, '\n');
+	if (!data->cmd_lines)
 	{
 		ft_putendl_fd("error: cmd_lines: malloc in ft_split failed", 42);
 		return ;
 	}
 	i = 0;
-	while (cmd_lines[i])
+	while (data->cmd_lines[i])
 	{
-		if (process_single_command_line(cmd_lines[i], data) == -1)
+		if (process_single_command_line(data->cmd_lines[i], data) == -1)
 		{
 			i++;
 			continue ;
 		}
 		i++;
 	}
-	free_split(cmd_lines);
+	free_split(data->cmd_lines);
 }
 
 static int	process_single_command_line(char *cmd_line, t_mshell_data *data)
@@ -107,7 +106,6 @@ static int	process_single_command_line(char *cmd_line, t_mshell_data *data)
 		free(curr_cmd);
 		return (-1);
 	}
-	free(curr_cmd);
 	return (0);
 }
 
@@ -131,6 +129,7 @@ static int	execute_command_line(char *cmd, t_mshell_data *data)
 	parse_cmd(cmd, data);
 	if (!data->commands)
 		return (-1);
+	free(cmd);
 	data->exit_code = run_cmds(data);
 	free_commands(data->commands, data->n_cmds);
 	return (0);
