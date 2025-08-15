@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   signals.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: oishchen <oishchen@student.42.fr>          +#+  +:+       +#+        */
+/*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/23 00:55:15 by oishchen          #+#    #+#             */
-/*   Updated: 2025/07/27 02:49:53 by oishchen         ###   ########.fr       */
+/*   Updated: 2025/08/14 17:34:13 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,9 +14,9 @@
 
 static void	print_new_prompt(int signum)
 {
-	(void)signum;
 	int	status;
 
+	(void)signum;
 	status = write(1, "\n", 1);
 	if (status == 1 && RL_ISSTATE(RL_STATE_READCMD))
 	{
@@ -26,7 +26,7 @@ static void	print_new_prompt(int signum)
 	}
 }
 
-void	set_signals()
+void	set_signals(void)
 {
 	struct sigaction	ft_sigint;
 	struct sigaction	ft_sigquit;
@@ -38,7 +38,6 @@ void	set_signals()
 	sigaction(SIGINT, &ft_sigint, NULL);
 	sigaction(SIGQUIT, &ft_sigquit, NULL);
 }
-
 
 // ctrl + \\ is a SIGQUIT
 // ctrl + C is a SIGINT

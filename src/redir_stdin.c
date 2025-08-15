@@ -1,0 +1,82 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   redir_stdin.c                                      :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/08/15 09:00:09 by nmikuka           #+#    #+#             */
+/*   Updated: 2025/08/15 09:08:17 by nmikuka          ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "minishell.h"
+
+static int	redirect_heredoc_to_stdin(char *filename);
+
+int	handle_input_redirection(t_redir *redir)
+{
+	int	fd;
+
+	fd = open(redir->filename, O_RDONLY);
+	if (fd < 0)
+	{
+		perror("open");
+		return (-1);
+	}
+	if (redir->is_last_redir)
+	{
+		if (dup2(fd, STDIN_FILENO) < 0)
+		{
+			perror("dup2");
+			close(fd);
+			return (-1);
+		}
+	}
+	close(fd);
+	return (0);
+}
+
+int	handle_heredoc_redirection(t_redir *redir, t_mshell_data *data)
+{
+	char	*filename;
+
+	filename = create_heredoc_filename();
+	if (!filename)
+	{
+		perror("create_heredoc_filename");
+		return (-1);
+	}
+	handle_heredoc(filename, redir->filename, data, redir->has_quotes);
+	if (redir->is_last_redir)
+		return (redirect_heredoc_to_stdin(filename));
+	unlink(filename);
+	free(filename);
+	return (0);
+}
+
+static int	redirect_heredoc_to_stdin(char *filename)
+{
+	int	fd;
+
+	fd = open(filename, O_RDONLY);
+	if (fd < 0)
+	{
+		perror("open");
+		unlink(filename);
+		free (filename);
+		return (-1);
+	}
+	if (dup2(fd, STDIN_FILENO) < 0)
+	{
+		perror("dup2");
+		close(fd);
+		unlink(filename);
+		free (filename);
+		return (-1);
+	}
+	close(fd);
+	unlink(filename);
+	free (filename);
+	return (0);
+}
