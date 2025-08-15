@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/06 13:34:42 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/13 20:00:28 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 17:39:42 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -92,10 +92,17 @@ int		is_valid_key(char *key_value, int is_export);
 
 int		should_add_to_history(const char *line);
 int		has_forbidden_chars(const char *input);
+int		is_directory(const char *path);
 
 void	free_env(t_mshell_data *data);
 
 //clean functions
 void	free_split(char	**split);
+
+
+int		save_std_fds(int *saved_stdin, int *saved_stdout);
+void	restore_std_fds(int saved_stdin, int saved_stdout);
+
+void	run_single_cmd(t_command command, t_mshell_data *mshell_struct);
 
 #endif

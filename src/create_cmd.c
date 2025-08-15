@@ -6,11 +6,12 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 17:11:02 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 14:46:34 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 19:08:58 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
+#include <sys/wait.h>
 
 static void	suppress_quotes(char *str, int *has_quotes);
 static int	process_variable_expansion(t_token *tokens, t_mshell_data *data);
