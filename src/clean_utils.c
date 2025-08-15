@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/11 17:38:33 by oishchen          #+#    #+#             */
-/*   Updated: 2025/08/13 15:01:38 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/14 17:33:36 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,7 +23,6 @@ void	free_split(char	**split)
 		free(split[i++]);
 	free(split);
 }
-
 
 void	free_env(t_mshell_data *data)
 {

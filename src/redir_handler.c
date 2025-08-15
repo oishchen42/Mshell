@@ -6,18 +6,16 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/22 20:32:40 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/11 19:15:59 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 09:07:00 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-#include <sys/stat.h>
 
-static int	handle_input_redirection(const char *filename, int is_last_redir);
-static int	handle_output_redirection(const char *filename, int is_last_redir);
-static int	handle_append_redirection(const char *filename, int is_last_redir);
-static int	handle_heredoc_redirection(const char *delimiter, t_mshell_data *data, int is_last_redir, int has_quotes);
-void	mark_last_redirections(t_list *redirs);
+static int	handle_output_redirection(t_redir *redir);
+static int	handle_append_redirection(t_redir *redir);
+void		mark_last_redirections(t_list *redirs);
+static void	apply_redirection_flags(t_list *last_stdin, t_list *last_stdout);
 
 int	handle_redirections(t_list *redirs, t_mshell_data *data)
 {
@@ -32,13 +30,13 @@ int	handle_redirections(t_list *redirs, t_mshell_data *data)
 	{
 		redir = (t_redir *)current->content;
 		if (redir->type == REDIR_INPUT)
-			status = handle_input_redirection(redir->filename, redir->is_last_redir);
+			status = handle_input_redirection(redir);
 		else if (redir->type == REDIR_OUTPUT)
-			status = handle_output_redirection(redir->filename, redir->is_last_redir);
+			status = handle_output_redirection(redir);
 		else if (redir->type == REDIR_APPEND)
-			status = handle_append_redirection(redir->filename, redir->is_last_redir);
+			status = handle_append_redirection(redir);
 		else if (redir->type == REDIR_HEREDOC)
-			status = handle_heredoc_redirection(redir->heredoc_delimiter, data, redir->is_last_redir, redir->has_quotes);
+			status = handle_heredoc_redirection(redir, data);
 		else
 			status = -1;
 		if (status == -1)
@@ -56,7 +54,7 @@ void	mark_last_redirections(t_list *redirs)
 	t_list	*last_stdout;
 
 	if (!redirs)
-		return;
+		return ;
 	last_stdin = NULL;
 	last_stdout = NULL;
 	current = redirs;
@@ -73,6 +71,13 @@ void	mark_last_redirections(t_list *redirs)
 		}
 		current = current->next;
 	}
+	apply_redirection_flags(last_stdin, last_stdout);
+}
+
+static void	apply_redirection_flags(t_list *last_stdin, t_list *last_stdout)
+{
+	t_redir	*redir;
+
 	if (last_stdin)
 	{
 		redir = (t_redir *)last_stdin->content;
@@ -85,135 +90,48 @@ void	mark_last_redirections(t_list *redirs)
 	}
 }
 
-static int	handle_input_redirection(const char *filename, int is_last_redir)
+static int	handle_output_redirection(t_redir *redir)
 {
 	int	fd;
 
-	fd = open(filename, O_RDONLY);
+	fd = open(redir->filename, O_WRONLY | O_CREAT | O_TRUNC, 0644);
 	if (fd < 0)
 	{
 		perror("open");
-		return(-1);
-	}
-	if (is_last_redir)
-	{
-		if (dup2(fd, STDIN_FILENO) < 0)
-		{
-			perror("dup2");
-			close(fd);
-			return (-1);
-		}
-	}
-	close(fd);
-	return (0);
-}
-
-static int	handle_output_redirection(const char *filename, int is_last_redir)
-{
-	int	fd;
-
-	fd = open(filename, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-	if (fd < 0)
-	{
-		perror("open");
-		return(-1);
-	}
-	if (is_last_redir)
-	{
-		if (dup2(fd, STDOUT_FILENO) < 0)
-		{
-			perror("dup2");
-			close(fd);
-			return (-1);
-		}
-	}
-	close(fd);
-	return (0);
-}
-
-static int	handle_append_redirection(const char *filename, int is_last_redir)
-{
-	int	fd;
-
-	fd = open(filename, O_WRONLY | O_CREAT | O_APPEND, 0644);
-	if (fd < 0)
-	{
-		perror("open");
-		return(-1);
-	}
-	if (is_last_redir)
-	{
-		if (dup2(fd, STDOUT_FILENO) < 0)
-		{
-			perror("dup2");
-			close(fd);
-			return (-1);
-		}
-	}
-	close(fd);
-	return (0);
-}
-
-char	*create_heredoc_filename(void)
-{
-	char			*filename;
-	char			*counter_str;
-	static int		counter = 0;
-	struct stat		st;
-
-	while (counter < 10000)
-	{
-		counter_str = ft_itoa(counter);
-		if (!counter_str)
-			return (NULL);
-		filename = ft_strjoin(".heredoc_", counter_str);
-		free(counter_str);
-		if (!filename)
-			return (NULL);
-		if (stat(filename, &st) == -1)
-		{
-			counter++;
-			return (filename);
-		}
-		free(filename);
-		counter++;
-	}
-	return (NULL);
-}
-
-static int handle_heredoc_redirection(const char *delimiter, t_mshell_data *data, int is_last_redir, int has_quotes)
-{
-	int		fd;
-	char	*filename;
-	
-	filename = create_heredoc_filename();
-	if (!filename)
-	{
-		perror("create_heredoc_filename");
 		return (-1);
 	}
-	handle_heredoc(filename, delimiter, data, !has_quotes);
-	if (is_last_redir)
+	if (redir->is_last_redir)
 	{
-		fd = open(filename, O_RDONLY);
-		if (fd < 0)
-		{
-			perror("open");
-			unlink(filename);
-			free(filename);
-			return (-1);
-		}
-		if (dup2(fd, STDIN_FILENO) < 0)
+		if (dup2(fd, STDOUT_FILENO) < 0)
 		{
 			perror("dup2");
 			close(fd);
-			unlink(filename);
-			free(filename);
 			return (-1);
 		}
-		close(fd);
 	}
-	unlink(filename);
-	free(filename);
+	close(fd);
+	return (0);
+}
+
+static int	handle_append_redirection(t_redir *redir)
+{
+	int	fd;
+
+	fd = open(redir->filename, O_WRONLY | O_CREAT | O_APPEND, 0644);
+	if (fd < 0)
+	{
+		perror("open");
+		return (-1);
+	}
+	if (redir->is_last_redir)
+	{
+		if (dup2(fd, STDOUT_FILENO) < 0)
+		{
+			perror("dup2");
+			close(fd);
+			return (-1);
+		}
+	}
+	close(fd);
 	return (0);
 }

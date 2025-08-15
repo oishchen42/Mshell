@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:09:10 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/13 10:18:40 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 12:08:08 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,12 +46,16 @@ void			free_tokens(t_token *tokens);
 void			free_commands(t_command *cmds, int n_cmds);
 
 /* redirections */
-int				add_redirection(t_list **redirections, t_token *tokens, int i,
-					char *path);
+int				add_redirection(t_list **redirections, t_token *tokens, int i);
 t_redir_type	get_redir_type(const char *token);
 void			print_redirections(t_list *redirections);
 void			free_redir_content(void *content);
 
+int				handle_input_redirection(t_redir *redir);
+int				handle_heredoc_redirection(t_redir *redir, t_mshell_data *data);
+char			*create_heredoc_filename(void);
 int				ft_isspace(char c);
+
+int				is_valid_path_string(const char *path);
 
 #endif
