@@ -6,15 +6,11 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/07 17:24:02 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/13 23:39:20 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 20:00:43 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-
-static int	update_pwd_variable(t_mshell_data *data);
-static int	is_new_line_option(char *str);
-static int	is_numeric(char *str);
 
 int	minishell_pwd(void)
 {
@@ -47,35 +43,6 @@ int	minishell_cd(char **split, t_mshell_data *data)
 	return (update_pwd_variable(data));
 }
 
-static int	update_pwd_variable(t_mshell_data *data)
-{
-	char	*current_dir;
-	char	*pwd_variable;
-	int		result;
-
-	current_dir = getcwd(NULL, 0);
-	if (!current_dir)
-	{
-		ft_putendl_fd("minishell: cd: getcwd failed", 2);
-		return (1);
-	}
-	pwd_variable = ft_strjoin("PWD=", current_dir);
-	free(current_dir);
-	if (!pwd_variable)
-	{
-		ft_putendl_fd("minishell: cd: memory allocation failed", 2);
-		return (42);
-	}
-	result = add_var(data, pwd_variable);
-	free(pwd_variable);
-	if (!result)
-	{
-		ft_putendl_fd("minishell: cd: failed to update PWD variable", 2);
-		return (42);
-	}
-	return (0);
-}
-
 int	minishell_echo(char **split)
 {
 	int	i;
@@ -97,22 +64,6 @@ int	minishell_echo(char **split)
 	}
 	if (newline)
 		ft_putstr_fd("\n", STDOUT_FILENO);
-	return (0);
-}
-
-static int	is_new_line_option(char *str)
-{
-	int	i;
-
-	if (!str)
-		return (0);
-	i = 0;
-	if (str[i] == '-')
-		i++;
-	while (str[i] == 'n')
-		i++;
-	if (str[i] == '\0' && i >= 2)
-		return (1);
 	return (0);
 }
 
@@ -154,22 +105,4 @@ void	minishell_exit(char **cmd, t_mshell_data *data)
 	free_commands(data->commands, data->n_cmds);
 	rl_clear_history();
 	exit(data->exit_code);
-}
-
-static int	is_numeric(char *str)
-{
-	int	i;
-
-	i = 0;
-	if (!str[i])
-		return (0);
-	if (str[i] == '-' || str[i] == '+')
-		i++;
-	while (str[i])
-	{
-		if (!ft_isdigit(str[i]))
-			return (0);
-		i++;
-	}
-	return (1);
 }

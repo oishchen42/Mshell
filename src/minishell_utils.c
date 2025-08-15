@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   other.c                                            :+:      :+:    :+:   */
+/*   minishell_utills.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/14 14:57:21 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 19:23:18 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 19:48:34 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,16 +59,6 @@ char	*ft_getenv(const char *name, char **envp)
 	return (NULL);
 }
 
-int	is_var_start_char(int c)
-{
-	return (ft_isalpha(c) || c == '_');
-}
-
-int	is_var_body_char(int c)
-{
-	return (ft_isalnum(c) || c == '_');
-}
-
 char	*create_heredoc_filename(void)
 {
 	char			*filename;
@@ -117,37 +107,14 @@ char	*duplicate_buffer_size(char *buffer, size_t *buffer_size)
 	return (new_buffer);
 }
 
-int	is_forbidden_char(char c)
-{
-	return (ft_strchr("`!", c) != NULL);
-}
-
-int	is_valid_path_string(const char *path)
+void	free_split(char	**split)
 {
 	int	i;
 
-	if (!path || strlen(path) == 0)
-		return (0);
-	if (strcmp(path, "-") == 0 || strcmp(path, "--") == 0)
-		return (0);
+	if (!split)
+		return ;
 	i = 0;
-	while (path[i])
-	{
-		if (is_forbidden_char(path[i]))
-			return (0);
-		i++;
-	}
-	return (1);
-}
-
-// check if path is a valid directory, exclude . and .. dirs
-int	is_directory(const char *path)
-{
-	struct stat	statbuf;
-
-	if (stat(path, &statbuf) != 0)
-		return (0);
-	if (ft_strncmp(path, ".", 2) == 0 || ft_strncmp(path, "..", 3) == 0)
-		return (0);
-	return (S_ISDIR(statbuf.st_mode));
+	while (split[i])
+		free(split[i++]);
+	free(split);
 }

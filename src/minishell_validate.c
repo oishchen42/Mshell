@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   tokenize_utils.c                                   :+:      :+:    :+:   */
+/*   minishell_validate.c                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/25 13:43:18 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/13 14:14:33 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 20:04:04 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,4 +56,22 @@ int	has_forbidden_chars(const char *input)
 		input++;
 	}
 	return (0);
+}
+
+int	should_add_to_history(const char *line)
+{
+	if (!line)
+		return (0);
+	while (*line)
+	{
+		if (!ft_isspace((unsigned char)*line))
+			return (1);
+		line++;
+	}
+	return (0);
+}
+
+int	ft_isspace(char c)
+{
+	return (c == ' ' || c == '\t');
 }

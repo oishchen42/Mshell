@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:35 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 14:35:03 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 20:02:55 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -112,7 +112,6 @@ void	free_commands(t_command *cmds, int n_cmds)
 	i = 0;
 	while (i < n_cmds)
 	{
-		// print_redirections(cmds[i].redirections);
 		ft_lstclear(&(cmds[i]).redirections, free_redir_content);
 		free_command(&cmds[i]);
 		i++;

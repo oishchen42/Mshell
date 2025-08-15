@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:09:10 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 14:35:56 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 20:05:23 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ t_token			*split_args_by_space(t_token *tokens);
 void			free_tokens(t_token *tokens);
 
 t_command		create_single_command(t_token *tokens, int start,
-				t_mshell_data *data);
+					t_mshell_data *data);
 void			free_command(t_command *cmd);
 void			free_commands(t_command *commands, int n_cmds);
 
