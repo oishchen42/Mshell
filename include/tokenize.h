@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:09:10 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 12:08:08 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 14:35:56 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,7 +35,6 @@ char			*duplicate_buffer_size(char *buffer, size_t *buffer_size);
 t_token			*split_pipes_and_redirs(const char *input);
 int				check_quote_balance(const char *input);
 int				update_quote_state(const char c, t_quote_state *quote_state);
-void			suppress_quotes(char *str, int *has_quotes);
 t_command		*create_commands_from_tokens(t_token *tokens, int *n_cmds,
 					t_mshell_data *data);
 char			*expand_variables(const char *str, t_mshell_data *data);
@@ -43,7 +42,11 @@ char			*ft_getenv(const char *name, char **envp);
 
 t_token			*split_args_by_space(t_token *tokens);
 void			free_tokens(t_token *tokens);
-void			free_commands(t_command *cmds, int n_cmds);
+
+t_command		create_single_command(t_token *tokens, int start,
+				t_mshell_data *data);
+void			free_command(t_command *cmd);
+void			free_commands(t_command *commands, int n_cmds);
 
 /* redirections */
 int				add_redirection(t_list **redirections, t_token *tokens, int i);

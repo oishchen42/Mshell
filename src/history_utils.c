@@ -6,11 +6,11 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/16 16:44:39 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/11 23:44:08 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 13:34:36 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-int	ft_isspace(char c);
+#include "minishell.h"
 
 int	should_add_to_history(const char *line)
 {
