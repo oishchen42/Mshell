@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   tokenize.c                                         :+:      :+:    :+:   */
+/*   tokenize_pipe_redir.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:31 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/13 14:11:43 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 20:04:58 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,11 +36,6 @@ t_token	*split_pipes_and_redirs(const char *input)
 		free(tokens);
 		return (NULL);
 	}
-	// int i = 0;
-	// while (tokens[i].content)
-	// {
-	// 	printf("%s\n", tokens[i++].content);
-	// }
 	return (tokens);
 }
 

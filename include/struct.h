@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/31 12:47:52 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/14 16:36:48 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 23:31:00 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,6 +67,7 @@ typedef struct s_mshell_data
 	char		**env;
 	size_t		max_env_len;
 	size_t		env_len;
+	char		**cmd_lines;
 	t_command	*commands;
 	int			n_cmds;
 	int			status;

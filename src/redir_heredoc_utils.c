@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 16:45:05 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 12:07:08 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 17:53:31 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,10 @@ void	handle_heredoc(char *heredoc_name, const char *delimiter,
 
 	fd = open(heredoc_name, O_CREAT | O_WRONLY | O_TRUNC, 0644);
 	if (fd < 0)
-		exit_with_error("Error creating heredoc file", NULL, EXIT_FAILURE);
+	{
+		ft_putendl_fd("Error creating heredoc file", 2);
+		exit (1);
+	}
 	process_heredoc_lines(fd, delimiter, data, should_expand);
 	close(fd);
 }

@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/25 13:43:18 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/13 14:22:42 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/15 20:04:43 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,12 +40,6 @@ t_token	*split_args_by_space(t_token *tokens)
 		i++;
 	}
 	new_tokens[j].content = NULL;
-	// i = 0;
-	// while (new_tokens[i].content)
-	// {
-	// 	printf("%s %i\n", new_tokens[i].content, i);
-	// 	i++;
-	// }
 	return (new_tokens);
 }
 
