@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/25 13:43:18 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 20:04:04 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/18 21:23:04 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,6 +54,25 @@ int	has_forbidden_chars(const char *input)
 		if (state == QUOTE_NONE && ft_strchr("\\;~", c))
 			return (1);
 		input++;
+	}
+	return (0);
+}
+
+int	has_unquoted_wildcards(const char *str)
+{
+	int				i;
+	t_quote_state	quote_state;
+
+	if (!str)
+		return (0);
+	i = 0;
+	quote_state = QUOTE_NONE;
+	while (str[i])
+	{
+		update_quote_state(str[i], &quote_state);
+		if (quote_state == QUOTE_NONE && str[i] == '*')
+			return (1);
+		i++;
 	}
 	return (0);
 }

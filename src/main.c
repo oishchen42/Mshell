@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/04 12:02:33 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 23:37:36 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/18 14:20:58 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,7 +65,7 @@ static void	process_user_input(char *user_input, t_mshell_data *data)
 {
 	int		i;
 
-	data->cmd_lines = ft_split(user_input, '\n');
+	data->cmd_lines = ft_split_quotes(user_input, '\n');
 	if (!data->cmd_lines)
 	{
 		ft_putendl_fd("error: cmd_lines: malloc in ft_split failed", 42);

@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/31 12:47:52 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 23:31:00 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/16 19:34:06 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,5 +80,15 @@ typedef struct s_heredoc_fd
 	int		is_heredoc;
 	char	*filename;
 }	t_heredoc_fd;
+
+// Structure to hold wildcard pattern boundaries
+typedef struct s_wildcard
+{
+	int		pattern_start;
+	int		pattern_end;
+	int		asterisk;
+	char	*pattern;
+}	t_wildcard;
+
 
 #endif
