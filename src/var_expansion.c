@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/26 23:43:39 by zirael            #+#    #+#             */
-/*   Updated: 2025/08/14 17:31:39 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/16 12:47:36 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,6 @@ static int	handle_expansion(const char *str, t_mshell_data *data,
 static int	expand_single_variable(const char *str, char **envp,
 				t_buffer *buffer);
 static int	expand_exit_code(int exit_code, t_buffer *result);
-static int	ensure_buffer_capacity(t_buffer *buffer, size_t needed);
 
 char	*expand_variables(const char *str, t_mshell_data *data)
 {
@@ -62,14 +61,10 @@ static int	handle_expansion(const char *str, t_mshell_data *data,
 	if (quote_state == QUOTE_NONE && str[i] == '$' && (str[i + 1] == '"'
 			|| str[i + 1] == '\''))
 		return (1);
-	else
-	{
-		if (!ensure_buffer_capacity(result, result->curr_pos + 1))
-			return (0);
-		result->str[result->curr_pos++] = str[i];
-		return (1);
-	}
-	return (0);
+	if (!ensure_buffer_capacity(result, result->curr_pos + 1))
+		return (0);
+	result->str[result->curr_pos++] = str[i];
+	return (1);
 }
 
 static int	expand_exit_code(int exit_code, t_buffer *result)
@@ -120,7 +115,7 @@ static int	expand_single_variable(const char *str, char **envp,
 	return (end);
 }
 
-static int	ensure_buffer_capacity(t_buffer *buffer, size_t needed)
+int	ensure_buffer_capacity(t_buffer *buffer, size_t needed)
 {
 	while (needed >= buffer->size)
 	{

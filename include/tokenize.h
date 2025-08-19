@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:09:10 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 20:05:23 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/19 17:40:21 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,7 @@
 # define WRITE_END 1
 
 char			*duplicate_buffer_size(char *buffer, size_t *buffer_size);
+int				ensure_buffer_capacity(t_buffer *buffer, size_t needed);
 
 t_token			*split_pipes_and_redirs(const char *input);
 int				check_quote_balance(const char *input);
@@ -60,5 +61,19 @@ char			*create_heredoc_filename(void);
 int				ft_isspace(char c);
 
 int				is_valid_path_string(const char *path);
+
+char			*expand_wildcards(const char *str, t_mshell_data *data);
+int				has_unquoted_wildcards(const char *str);
+t_wildcard		find_next_wildcard(const char *str);
+
+// Main split function - splits by 'c' while ignoring 'c' inside quotes
+char			**ft_split_quotes(const char *s, char c);
+void			suppress_quotes(char *str, int *has_quotes);
+int				is_inside_quotes(const char *s, int pos);
+int				process_directory_entries(char **split_pattern, const char *pattern,
+					t_buffer *result, t_mshell_data *data);
+
+//clean functions
+void	free_split(char	**split);
 
 #endif

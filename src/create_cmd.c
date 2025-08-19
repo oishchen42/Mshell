@@ -6,14 +6,13 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 17:11:02 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 19:08:58 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/17 18:26:20 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 #include <sys/wait.h>
 
-static void	suppress_quotes(char *str, int *has_quotes);
 static int	process_variable_expansion(t_token *tokens, t_mshell_data *data);
 static void	remove_quote_characters(t_token *tokens);
 
@@ -56,6 +55,19 @@ static int	process_variable_expansion(t_token *tokens, t_mshell_data *data)
 		tokens[i].content = expand_vars;
 		i++;
 	}
+	i = 0;
+	while (tokens[i].content)
+	{
+		if (has_unquoted_wildcards(tokens[i].content))
+		{
+			expand_vars = expand_wildcards(tokens[i].content, data);
+			if (!expand_vars)
+				return (0);
+			free(tokens[i].content);
+			tokens[i].content = expand_vars;
+		}
+		i++;
+	}
 	return (1);
 }
 
@@ -71,7 +83,7 @@ static void	remove_quote_characters(t_token *tokens)
 	}
 }
 
-static void	suppress_quotes(char *str, int *has_quotes)
+void	suppress_quotes(char *str, int *has_quotes)
 {
 	int				i;
 	int				j;
