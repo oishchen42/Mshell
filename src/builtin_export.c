@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/11 16:45:55 by oishchen          #+#    #+#             */
-/*   Updated: 2025/08/18 14:21:34 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/20 17:54:11 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,8 +50,8 @@ static int	process_export_argument(char *arg, t_mshell_data *data)
 	}
 	if (!add_var(data, arg))
 	{
-		ft_putendl_fd("minishell: export: adding new variable failed", 2);
-		return (42);
+		// ft_putendl_fd("minishell: export: adding new variable failed", 2);
+		return (1);
 	}
 	return (0);
 }
@@ -60,6 +60,7 @@ int	add_var(t_mshell_data *data, char *keyvalue)
 {
 	int		key_idx;
 	char	*new_var;
+	char	**new_env;
 
 	key_idx = find_env(keyvalue, data->env);
 	if (key_idx == -1)
@@ -69,17 +70,23 @@ int	add_var(t_mshell_data *data, char *keyvalue)
 		return (0);
 	if ((unsigned int)key_idx >= data->env_len)
 	{
-		data->env_len++;
-		if (data->env_len > data->max_env_len)
+		if (data->env_len + 1 >= data->max_env_len)
 		{
-			data->env = ft_realloc(data->env, &data->max_env_len);
-			if (!data->env)
+			new_env = ft_realloc(data->env, &data->max_env_len);
+			if (!new_env)
+			{
+				free(new_var);
+				print_malloc_error_msg("add_var (ft_realloc)->environment incomplete");
 				return (0);
+			}
+			data->env = new_env;
 		}
+		data->env_len++;
 		data->env[data->env_len] = NULL;
 	}
 	else
 		free(data->env[key_idx]);
+
 	data->env[key_idx] = new_var;
 	return (1);
 }
@@ -98,7 +105,7 @@ static char	*create_var(char *keyvalue, char *old_var)
 		new_var = ft_strjoin(old_var, &keyvalue[i + 2]);
 	if (!new_var)
 	{
-		ft_putendl_fd("error: create_var: malloc failed", 2);
+		print_malloc_error_msg("create_var");
 		return (NULL);
 	}
 	return (new_var);

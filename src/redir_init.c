@@ -6,13 +6,13 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/21 21:22:57 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 12:08:21 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/20 23:37:25 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "tokenize.h"
 
-static	t_redir	*create_redir(t_redir_type type, t_token filename);
+static	t_redir	*create_redir(t_redir_type type, t_token filename, t_mshell_data *data);
 
 t_redir_type	get_redir_type(const char *token)
 {
@@ -29,51 +29,57 @@ t_redir_type	get_redir_type(const char *token)
 	return (REDIR_NONE);
 }
 
-int	add_redirection(t_list **redirections, t_token *tokens, int i)
+int	add_redirection(t_list **redirections, t_token *tokens, int i, t_mshell_data *data)
 {
 	t_redir	*redir_data;
 	t_list	*new_node;
 
 	if (!redirections || !tokens || !tokens[i].content ||!tokens[i + 1].content)
-		return (1);
-	if (tokens[i + 1].redir_type != REDIR_NONE || tokens[i + 1].is_pipe
-		|| !is_valid_path_string(tokens[i + 1].content))
-		return (1);
-	redir_data = create_redir(tokens[i].redir_type, tokens[i + 1]);
-	if (!redir_data)
 	{
-		printf("error: failed to create redirection data\n");
+		data->exit_code = 2;
+		ft_putendl_fd("minishell: create command: syntax error", 2);
 		return (1);
 	}
+	if (tokens[i + 1].redir_type != REDIR_NONE || tokens[i + 1].is_pipe
+		|| !is_valid_path_string(tokens[i + 1].content))
+	{
+		data->exit_code = 2;
+		ft_putendl_fd("minishell: create command: syntax error", 2);
+		return (1);
+	}
+	redir_data = create_redir(tokens[i].redir_type, tokens[i + 1], data);
+	if (!redir_data)
+		return (1);
 	new_node = ft_lstnew((void *)redir_data);
 	if (!new_node)
 	{
 		free_redir_content((void *)redir_data);
-		printf("error: failed to create list node\n");
+		malloc_error(data, "add_redirection (ft_lstnew)");
 		return (1);
 	}
 	ft_lstadd_back(redirections, new_node);
 	return (0);
 }
 
-static t_redir	*create_redir(t_redir_type type, t_token filename)
+static t_redir	*create_redir(t_redir_type type, t_token filename, t_mshell_data *data)
 {
 	t_redir	*redir;
 
 	redir = malloc(sizeof(t_redir));
 	if (!redir)
+	{
+		malloc_error(data, "create_redir");
 		return (NULL);
+	}
 	redir->type = type;
 	redir->filename = ft_strdup(filename.content);
 	if (!redir->filename)
 	{
 		free(redir);
+		malloc_error(data, "create_redir (ft_strdup)");
 		return (NULL);
 	}
 	redir->has_quotes = filename.has_quotes;
-	redir->heredoc_delimiter = NULL;
-	if (type == REDIR_HEREDOC)
-		redir->heredoc_delimiter = ft_strdup(filename.content);
 	return (redir);
 }
 
@@ -85,8 +91,6 @@ void	free_redir_content(void *content)
 		return ;
 	redir = (t_redir *)content;
 	free(redir->filename);
-	if (redir->heredoc_delimiter)
-		free(redir->heredoc_delimiter);
 	free(redir);
 }
 

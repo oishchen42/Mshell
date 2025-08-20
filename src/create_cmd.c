@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 17:11:02 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/17 18:26:20 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/19 22:29:51 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,13 +23,15 @@ int	parse_cmd(char *cmd, t_mshell_data *data)
 
 	data->commands = NULL;
 	data->n_cmds = 0;
-	tokens = split_pipes_and_redirs(cmd);
+	tokens = split_pipes_and_redirs(cmd, data);
+	if (!tokens)
+		return (0);
 	if (!process_variable_expansion(tokens, data))
 	{
 		free_tokens(tokens);
 		return (0);
 	}
-	tokens_split = split_args_by_space(tokens);
+	tokens_split = split_args_by_space(tokens, data);
 	free_tokens(tokens);
 	if (!tokens_split)
 		return (0);

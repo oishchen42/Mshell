@@ -6,7 +6,7 @@
 #    By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/05/19 20:34:46 by nmikuka           #+#    #+#              #
-#    Updated: 2025/08/19 17:41:38 by nmikuka          ###   ########.fr        #
+#    Updated: 2025/08/20 00:49:26 by nmikuka          ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -35,7 +35,8 @@ SRC_FILES := main.c tokenize_pipe_redir.c tokenize_space.c  signals.c\
 			create_cmd.c create_cmd_utils.c create_single_cmd.c \
 			run_cmd.c run_single_cmd.c find_executable.c var_expansion.c \
 			minishell_utils.c minishell_validate.c minishell_validate2.c \
-			bonus_wildcards.c bonus_wildcards_utils.c bonus_create_wildcard.c
+			bonus_wildcards.c bonus_wildcards_utils.c bonus_create_wildcard.c \
+			handle_malloc_exit.c
 GNL_FILES := get_next_line.c get_next_line_utils.c
 
 # Structure of SRC and OBJ

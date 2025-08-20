@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   create_cmd_utills.c                                :+:      :+:    :+:   */
+/*   create_cmd_utils.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:35 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 20:02:55 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/20 18:01:19 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,8 +34,8 @@ t_command	*create_commands_from_tokens(t_token *tokens, int *n_cmds,
 	commands = malloc(sizeof(t_command) * (*n_cmds));
 	if (!commands)
 	{
-		perror("minishell: malloc");
 		*n_cmds = 0;
+		malloc_error(data, "create_commands_from_tokens");
 		return (NULL);
 	}
 	if (!build_commands_from_tokens(tokens, commands, *n_cmds, data))

@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/31 12:47:52 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/16 19:34:06 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/20 00:49:10 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,7 +45,6 @@ typedef struct s_redir
 	t_redir_type	type;
 	int				is_last_redir;
 	char			*filename;
-	char			*heredoc_delimiter;
 	int				has_quotes;
 }	t_redir;
 
@@ -72,6 +71,8 @@ typedef struct s_mshell_data
 	int			n_cmds;
 	int			status;
 	int			exit_code;
+	int			is_malloc_fail;
+	char		*failed_function;
 }	t_mshell_data;
 
 typedef struct s_heredoc_fd

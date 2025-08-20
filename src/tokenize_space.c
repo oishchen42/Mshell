@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/25 13:43:18 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 20:04:43 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/21 00:04:22 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@ static int	get_num_spaces(t_token *tokens);
 static int	split_single_token(t_token token, t_token *new_tokens, int *j);
 static int	find_next_space(char *str);
 
-t_token	*split_args_by_space(t_token *tokens)
+t_token	*split_args_by_space(t_token *tokens, t_mshell_data *data)
 {
 	int		len;
 	t_token	*new_tokens;
@@ -26,7 +26,10 @@ t_token	*split_args_by_space(t_token *tokens)
 	len = get_num_spaces(tokens);
 	new_tokens = (t_token *)malloc(sizeof(t_token) * (len + 1));
 	if (!new_tokens)
+	{
+		malloc_error(data, "split_args_by_space");
 		return (NULL);
+	}
 	ft_bzero(new_tokens, sizeof(t_token) * (len + 1));
 	i = 0;
 	j = 0;
@@ -35,6 +38,7 @@ t_token	*split_args_by_space(t_token *tokens)
 		if (!split_single_token(tokens[i], new_tokens, &j))
 		{
 			free_tokens(new_tokens);
+			malloc_error(data, "split_single_token");
 			return (NULL);
 		}
 		i++;
@@ -82,9 +86,9 @@ static int	split_single_token(t_token token, t_token *new_tokens, int *j)
 			new_tokens[*j].is_pipe = token.is_pipe;
 			new_tokens[*j].redir_type = token.redir_type;
 			new_tokens[*j].content = malloc(sizeof(char) * (len + 1));
-			ft_strlcpy(new_tokens[*j].content, &str[i], len + 1);
 			if (!new_tokens[*j].content)
 				return (0);
+			ft_strlcpy(new_tokens[*j].content, &str[i], len + 1);
 			(*j)++;
 		}
 		i += len;

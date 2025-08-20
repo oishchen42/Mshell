@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 16:42:03 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 19:24:40 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/20 23:52:10 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,9 +58,23 @@ static int	execute_pipeline(t_mshell_data *mshell_struct)
 
 	n_cmds = mshell_struct->n_cmds;
 	pipes = malloc(sizeof(int *) * (n_cmds - 1));
-	pids = malloc(sizeof(pid_t) * n_cmds);
-	if (create_pipes_and_fork(pipes, pids, n_cmds, mshell_struct) == -1)
+	if (!pipes)
+	{
+		malloc_error(mshell_struct, "execute_pipeline (pipes)");
 		return (EXIT_FAILURE);
+	}
+	pids = malloc(sizeof(pid_t) * n_cmds);
+	if (!pipes)
+	{
+		malloc_error(mshell_struct, "execute_pipeline (pids)");
+		return (EXIT_FAILURE);
+	}
+	if (create_pipes_and_fork(pipes, pids, n_cmds, mshell_struct) == -1)
+	{	
+		free(pipes);
+		free(pids);
+		return (EXIT_FAILURE);
+	}
 	i = 0;
 	while (i < n_cmds - 1)
 	{
@@ -83,9 +97,18 @@ static int	create_pipes_and_fork(int **pipes, pid_t *pids, int n_cmds,
 	i = 0;
 	while (i < n_cmds - 1)
 	{
-		pipes[i] = malloc(sizeof(int) * 2);
+		pipes[i]=malloc(sizeof(int) * 2);
 		if (pipe(pipes[i]) == -1)
+		{
+			int j = 0;
+			while (j < i)
+			{
+				free(pipes[j]);
+				j++;
+			}
+			malloc_error(mshell_struct, "create_pipes_and_fork");
 			return (-1);
+		}
 		i++;
 	}
 	i = 0;

@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/15 17:39:11 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 19:25:48 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/19 20:15:47 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,6 +51,7 @@ static void	execute_external_command(t_command command, t_mshell_data *data)
 	char	*cmd;
 	int		err_code;
 
+	err_code = 0;
 	cmd = get_exec_cmd(command.args[0], data->env, &err_code);
 	validate_command_executable(cmd, err_code);
 	execve(cmd, command.args, data->env);

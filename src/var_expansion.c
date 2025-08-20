@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/26 23:43:39 by zirael            #+#    #+#             */
-/*   Updated: 2025/08/16 12:47:36 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/20 21:13:04 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,9 +14,9 @@
 
 static int	handle_expansion(const char *str, t_mshell_data *data,
 				t_buffer *result, t_quote_state quote_state);
-static int	expand_single_variable(const char *str, char **envp,
+static int	expand_single_variable(const char *str, t_mshell_data *data,
 				t_buffer *buffer);
-static int	expand_exit_code(int exit_code, t_buffer *result);
+static int	expand_exit_code(int exit_code, t_buffer *result, t_mshell_data *data);
 
 char	*expand_variables(const char *str, t_mshell_data *data)
 {
@@ -38,8 +38,8 @@ char	*expand_variables(const char *str, t_mshell_data *data)
 		chars_copied = handle_expansion(&str[i], data, &result, quote_state);
 		if (chars_copied == 0)
 		{
-			ft_putendl_fd("expand_vars: memory allocation failed", 2);
-			return (result.str);
+			free(result.str);
+			return (NULL);
 		}
 		i += chars_copied;
 	}
@@ -55,26 +55,26 @@ static int	handle_expansion(const char *str, t_mshell_data *data,
 	i = 0;
 	if (quote_state != QUOTE_SINGLE
 		&& str[i] == '$' && str[i + 1] && is_var_start_char(str[i + 1]))
-		return (expand_single_variable(str, data->env, result));
+		return (expand_single_variable(str, data, result));
 	if (quote_state != QUOTE_SINGLE && str[i] == '$' && str[i + 1] == '?')
-		return (expand_exit_code(data->exit_code, result));
+		return (expand_exit_code(data->exit_code, result, data));
 	if (quote_state == QUOTE_NONE && str[i] == '$' && (str[i + 1] == '"'
 			|| str[i + 1] == '\''))
 		return (1);
-	if (!ensure_buffer_capacity(result, result->curr_pos + 1))
+	if (!ensure_buffer_capacity(result, result->curr_pos + 1, data))
 		return (0);
 	result->str[result->curr_pos++] = str[i];
 	return (1);
 }
 
-static int	expand_exit_code(int exit_code, t_buffer *result)
+static int	expand_exit_code(int exit_code, t_buffer *result, t_mshell_data *data)
 {
 	char	*status_str;
 	int		var_len;
 
 	status_str = ft_itoa(exit_code);
 	var_len = ft_strlen(status_str);
-	if (!ensure_buffer_capacity(result, result->curr_pos + var_len))
+	if (!ensure_buffer_capacity(result, result->curr_pos + var_len, data))
 	{
 		free(status_str);
 		return (0);
@@ -85,7 +85,7 @@ static int	expand_exit_code(int exit_code, t_buffer *result)
 	return (2);
 }
 
-static int	expand_single_variable(const char *str, char **envp,
+static int	expand_single_variable(const char *str, t_mshell_data *data,
 				t_buffer *result)
 {
 	char	*var_name;
@@ -99,11 +99,11 @@ static int	expand_single_variable(const char *str, char **envp,
 	var_name = ft_substr(str, 1, end - 1);
 	if (!var_name)
 		return (0);
-	var_value = ft_getenv(var_name, envp);
+	var_value = ft_getenv(var_name, data->env);
 	if (var_value)
 	{
 		var_len = ft_strlen(var_value);
-		if (!ensure_buffer_capacity(result, result->curr_pos + var_len))
+		if (!ensure_buffer_capacity(result, result->curr_pos + var_len, data))
 		{
 			free(var_name);
 			return (0);
@@ -115,13 +115,16 @@ static int	expand_single_variable(const char *str, char **envp,
 	return (end);
 }
 
-int	ensure_buffer_capacity(t_buffer *buffer, size_t needed)
+int	ensure_buffer_capacity(t_buffer *buffer, size_t needed, t_mshell_data *data)
 {
-	while (needed >= buffer->size)
+	while (needed >= (buffer->size - 1))
 	{
 		buffer->str = duplicate_buffer_size(buffer->str, &buffer->size);
 		if (!buffer->str)
+		{
+			malloc_error(data, "ensure_buffer_capacity");
 			return (0);
+		}
 	}
 	return (1);
 }

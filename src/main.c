@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/04 12:02:33 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/18 14:20:58 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/20 00:48:38 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,10 +27,14 @@ int	main(int argc, char *argv[], char *envp[])
 
 	(void) argc;
 	(void) argv;
-	if (init_data_env(&data, envp) == EXIT_FAILURE)
-		return (EXIT_FAILURE);
 	data.exit_code = 0;
+	data.is_malloc_fail = 0;
 	set_signals();
+	if (init_data_env(&data, envp) == EXIT_FAILURE)
+	{
+		malloc_error_exit_msg(data);
+		return (data.exit_code);
+	}
 	while (1)
 	{
 		if (isatty(fileno(stdin)))
@@ -48,14 +52,14 @@ int	main(int argc, char *argv[], char *envp[])
 			}
 		}
 		if (!user_input)
-		{
-			free_split(data.env);
-			rl_clear_history();
-			exit(data.exit_code);
-		}
+			break ;
 		process_user_input(user_input, &data);
 		free(user_input);
+		if (data.is_malloc_fail)
+			break ;
 	}
+	if (data.is_malloc_fail)
+		malloc_error_exit_msg(data);
 	free_split(data.env);
 	rl_clear_history();
 	return (data.exit_code);
@@ -68,7 +72,7 @@ static void	process_user_input(char *user_input, t_mshell_data *data)
 	data->cmd_lines = ft_split_quotes(user_input, '\n');
 	if (!data->cmd_lines)
 	{
-		ft_putendl_fd("error: cmd_lines: malloc in ft_split failed", 42);
+		malloc_error(data, "process_user_input (ft_split_quotes)");
 		return ;
 	}
 	i = 0;
@@ -92,7 +96,7 @@ static int	process_single_command_line(char *cmd_line, t_mshell_data *data)
 	curr_cmd = ft_strtrim(cmd_line, "\t\n ");
 	if (!curr_cmd)
 	{
-		ft_putendl_fd("error: curr_cmd: malloc in ft_strtrim failed", 42);
+		malloc_error(data, "process_single_command_line (ft_strtrim)");
 		return (-1);
 	}
 	if (!validate_command_line(curr_cmd))

@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 16:45:05 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 17:53:31 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/20 21:52:02 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@ static void	process_heredoc_lines(int fd, const char *delimiter,
 				t_mshell_data *data, int should_expand);
 static char	*read_line(char *buffer, size_t buffer_size);
 static char	*free_buffer(char *buffer);
+void flush_stdin_until_newline(void);
 
 void	handle_heredoc(char *heredoc_name, const char *delimiter,
 			t_mshell_data *data, int should_expand)
@@ -72,7 +73,10 @@ static char	*ft_getline(void)
 	buffer_size = 1 << 4;
 	buffer = (char *)malloc(sizeof(char) * buffer_size);
 	if (!buffer)
+	{
+		print_malloc_error_msg("ft_getline");
 		return (NULL);
+	}
 	buffer = read_line(buffer, buffer_size);
 	return (buffer);
 }
@@ -91,7 +95,11 @@ static char	*read_line(char *buffer, size_t buffer_size)
 		{
 			buffer = duplicate_buffer_size(buffer, &buffer_size);
 			if (!buffer)
+			{
+				flush_stdin_until_newline();
+				print_malloc_error_msg("read_line");
 				return (NULL);
+			}
 		}
 		buffer[i++] = c;
 		if (c == '\n')
@@ -109,4 +117,15 @@ static char	*free_buffer(char *buffer)
 	if (buffer)
 		free(buffer);
 	return (NULL);
+}
+
+void flush_stdin_until_newline(void)
+{
+	char c;
+
+	while (read(STDIN_FILENO, &c, 1) > 0)
+	{
+		if (c == '\n')
+			break ;
+	}
 }

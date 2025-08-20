@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/20 20:14:04 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/19 17:45:25 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/20 19:02:42 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,12 +26,8 @@ int	copy_chars_to_buffer(t_buffer *result, const char *src, int char_count,
 {
 	if (!result || !src || char_count < 0)
 		return (0);
-	if (!ensure_buffer_capacity(result, result->curr_pos + char_count))
-	{
-		ft_putendl_fd("copy_chars_to_buffer: memory allocation failed", 2);
-		data->exit_code = 42;
+	if (!ensure_buffer_capacity(result, result->curr_pos + char_count, data))
 		return (0);
-	}
 	ft_strlcpy(result->str + result->curr_pos, src, char_count + 1);
 	result->curr_pos += char_count;
 	result->str[result->curr_pos] = '\0';
@@ -47,7 +43,10 @@ char	*expand_wildcards(const char *str, t_mshell_data *data)
 	result.size = ft_strlen(str) * 4;
 	result.str = ft_calloc(result.size + 1, sizeof(char));
 	if (!result.str)
+	{
+		malloc_error(data, "expand_wildcards");
 		return (NULL);
+	}
 	result.curr_pos = 0;
 	i = 0;
 	while (str[i])
@@ -92,7 +91,10 @@ static int	wildcard_expansion(const char *str, t_mshell_data *data,
 
 	split_pattern = prepare_pattern_segments(str);
 	if (!split_pattern)
+	{
+		malloc_error(data, "prepare_pattern_segmentss");
 		return (0);
+	}
 	matches_found = process_directory_entries(split_pattern, str, result, data);
 	free_split(split_pattern);
 	return (matches_found);

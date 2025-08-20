@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/14 14:57:21 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 21:05:53 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/20 21:10:04 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -100,7 +100,7 @@ char	*duplicate_buffer_size(char *buffer, size_t *buffer_size)
 		free(buffer);
 		return (NULL);
 	}
-	ft_bzero(new_buffer, new_size);
+	buffer[*buffer_size - 1] = '\0';
 	ft_strlcpy(new_buffer, buffer, *buffer_size);
 	free(buffer);
 	*buffer_size = new_size;
