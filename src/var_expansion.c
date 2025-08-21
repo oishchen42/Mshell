@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/26 23:43:39 by zirael            #+#    #+#             */
-/*   Updated: 2025/08/20 21:13:04 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/21 13:45:01 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,10 @@ char	*expand_variables(const char *str, t_mshell_data *data)
 	result.size = ft_strlen(str) * 4;
 	result.str = ft_calloc(result.size + 1, sizeof(char));
 	if (!result.str)
+	{
+		malloc_error(data, "expand_variables (ft_calloc)");
 		return (NULL);
+	}
 	result.curr_pos = 0;
 	i = 0;
 	quote_state = QUOTE_NONE;
@@ -73,6 +76,11 @@ static int	expand_exit_code(int exit_code, t_buffer *result, t_mshell_data *data
 	int		var_len;
 
 	status_str = ft_itoa(exit_code);
+	if (!status_str)
+	{
+		print_malloc_error_msg("expand_exit_code");
+		return (0);
+	}
 	var_len = ft_strlen(status_str);
 	if (!ensure_buffer_capacity(result, result->curr_pos + var_len, data))
 	{

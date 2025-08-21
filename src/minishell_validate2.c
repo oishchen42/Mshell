@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/16 16:44:39 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 19:34:02 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/21 00:10:57 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,9 +22,9 @@ int	is_valid_path_string(const char *path)
 {
 	int	i;
 
-	if (!path || strlen(path) == 0)
+	if (!path || ft_strlen(path) == 0)
 		return (0);
-	if (strcmp(path, "-") == 0 || strcmp(path, "--") == 0)
+	if (ft_strncmp(path, "-", 1) == 0 || ft_strncmp(path, "--", 2) == 0)
 		return (0);
 	i = 0;
 	while (path[i])

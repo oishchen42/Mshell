@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/15 17:39:11 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/19 20:15:47 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/21 14:33:19 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,32 +56,33 @@ static void	execute_external_command(t_command command, t_mshell_data *data)
 	validate_command_executable(cmd, err_code);
 	execve(cmd, command.args, data->env);
 	free(cmd);
-	ft_putendl_fd("execve error", 2);
+	ft_putendl_fd("minishell: run_cmd: execve error", 2);
 	exit (127);
 }
 
 static void	validate_command_executable(char *cmd, int err_code)
 {
-	if (!cmd && err_code == ERROR_NO_FILE)
-	{
-		ft_putendl_fd("command not found", 2);
-		exit(127);
-	}
+	(void )err_code;
+	// if (!cmd && err_code == ERROR_NO_FILE)
+	// {
+	// 	ft_putendl_fd("command not found", 2);
+	// 	exit(127);
+	// }
 	if (!cmd)
 	{
-		ft_putendl_fd("command not found", 2);
+		ft_putendl_fd("minishell: run_cmd: command not found", 2);
 		exit(127);
 	}
 	if (access(cmd, F_OK) == 0 && access(cmd, X_OK) == -1)
 	{
 		free(cmd);
-		ft_putendl_fd("permission denied", 2);
+		ft_putendl_fd("minishell: run_cmd: permission denied", 2);
 		exit(126);
 	}
 	if (is_directory(cmd))
 	{
 		free(cmd);
-		ft_putendl_fd("is a directory", 2);
+		ft_putendl_fd("minishell: run_cmd: is a directory", 2);
 		exit(126);
 	}
 }

@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/14 14:57:21 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/20 21:10:04 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/21 15:02:06 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,7 +70,10 @@ char	*create_heredoc_filename(void)
 	{
 		counter_str = ft_itoa(counter);
 		if (!counter_str)
+		{
+			print_malloc_error_msg("create_heredoc_filename");
 			return (NULL);
+		}
 		filename = ft_strjoin(".heredoc_", counter_str);
 		free(counter_str);
 		if (!filename)

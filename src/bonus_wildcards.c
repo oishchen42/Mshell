@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/20 20:14:04 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/20 19:02:42 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/21 13:40:24 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ char	*expand_wildcards(const char *str, t_mshell_data *data)
 	result.str = ft_calloc(result.size + 1, sizeof(char));
 	if (!result.str)
 	{
-		malloc_error(data, "expand_wildcards");
+		malloc_error(data, "expand_wildcards (ft_calloc)");
 		return (NULL);
 	}
 	result.curr_pos = 0;

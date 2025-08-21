@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 18:47:11 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 17:50:39 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/21 17:36:22 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,11 @@ static char	*get_path_to(char *cmd, char *path)
 
 	split_paths = ft_split(path, ':');
 	if (split_paths == NULL)
+	{
+		free(cmd);
+		print_malloc_error_msg("get_path_to (ft_split)");
 		return (NULL);
+	}
 	i = 0;
 	while (split_paths[i])
 	{
