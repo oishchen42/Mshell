@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 16:45:05 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 17:53:31 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/21 18:50:02 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@ static void	process_heredoc_lines(int fd, const char *delimiter,
 				t_mshell_data *data, int should_expand);
 static char	*read_line(char *buffer, size_t buffer_size);
 static char	*free_buffer(char *buffer);
+void flush_stdin_until_newline(void);
 
 void	handle_heredoc(char *heredoc_name, const char *delimiter,
 			t_mshell_data *data, int should_expand)

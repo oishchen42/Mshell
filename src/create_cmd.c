@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 17:11:02 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/17 18:26:20 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/21 18:48:50 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,12 +47,16 @@ static int	process_variable_expansion(t_token *tokens, t_mshell_data *data)
 
 	i = 0;
 	while (tokens[i].content)
-	{
-		expand_vars = expand_variables(tokens[i].content, data);
-		if (!expand_vars)
-			return (0);
-		free(tokens[i].content);
-		tokens[i].content = expand_vars;
+	{	
+		if ((i == 0 || tokens[i - 1].redir_type != REDIR_HEREDOC)
+			&& ft_strchr(tokens[i].content, '$'))
+		{
+			expand_vars = expand_variables(tokens[i].content, data);
+			if (!expand_vars)
+				return (0);
+			free(tokens[i].content);
+			tokens[i].content = expand_vars;
+		}
 		i++;
 	}
 	i = 0;
