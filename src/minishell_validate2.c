@@ -3,7 +3,7 @@
 /*                                                        :::      ::::::::   */
 /*   minishell_validate2.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
+/*   By: oishchen <oishchen@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/16 16:44:39 by nmikuka           #+#    #+#             */
 /*   Updated: 2025/08/21 00:10:57 by nmikuka          ###   ########.fr       */
