@@ -6,13 +6,11 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/15 09:00:09 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/21 15:04:17 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 21:01:00 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-
-static int	redirect_heredoc_to_stdin(char *filename);
 
 int	handle_input_redirection(t_redir *redir)
 {
@@ -30,32 +28,37 @@ int	handle_input_redirection(t_redir *redir)
 		{
 			perror("dup2");
 			close(fd);
+			if (redir->type == REDIR_HEREDOC)
+				unlink(redir->filename);
 			return (-1);
 		}
 	}
 	close(fd);
+	if (redir->type == REDIR_HEREDOC)
+		unlink(redir->filename);
 	return (0);
 }
 
 int	handle_heredoc_redirection(t_redir *redir, t_mshell_data *data)
 {
-	char	*filename;
+	// char	*filename;
 
-	filename = create_heredoc_filename();
-	if (!filename)
+	redir->filename = create_heredoc_filename();
+	if (!redir->filename)
 	{
-		ft_putendl_fd("minishell: create_heredoc_filename: failed to create a filename", 2);
+		ft_putendl_fd("minishell: create_heredoc_filename: failed to "
+			"create a filename", 2);
 		return (-1);
 	}
-	handle_heredoc(filename, redir->filename, data, !redir->has_quotes);
-	if (redir->is_last_redir)
-		return (redirect_heredoc_to_stdin(filename));
-	unlink(filename);
-	free(filename);
+	handle_heredoc(redir->filename, redir->delimiter, data, !redir->has_quotes);
+	// if (redir->is_last_redir)
+	// 	return (redirect_heredoc_to_stdin(filename));
+	// unlink(filename);
+	// free(filename);
 	return (0);
 }
 
-static int	redirect_heredoc_to_stdin(char *filename)
+int	redirect_heredoc_to_stdin(char *filename)
 {
 	int	fd;
 

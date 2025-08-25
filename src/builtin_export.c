@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/11 16:45:55 by oishchen          #+#    #+#             */
-/*   Updated: 2025/08/20 17:54:11 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 14:18:16 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,10 +49,7 @@ static int	process_export_argument(char *arg, t_mshell_data *data)
 		return (1);
 	}
 	if (!add_var(data, arg))
-	{
-		// ft_putendl_fd("minishell: export: adding new variable failed", 2);
 		return (1);
-	}
 	return (0);
 }
 
@@ -76,7 +73,8 @@ int	add_var(t_mshell_data *data, char *keyvalue)
 			if (!new_env)
 			{
 				free(new_var);
-				print_malloc_error_msg("add_var (ft_realloc)->environment incomplete");
+				print_malloc_error_msg("add_var (ft_realloc)->"
+					"environment incomplete");
 				return (0);
 			}
 			data->env = new_env;
@@ -86,7 +84,6 @@ int	add_var(t_mshell_data *data, char *keyvalue)
 	}
 	else
 		free(data->env[key_idx]);
-
 	data->env[key_idx] = new_var;
 	return (1);
 }

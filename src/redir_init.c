@@ -6,13 +6,14 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/21 21:22:57 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/21 14:49:23 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 20:47:34 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "tokenize.h"
 
-static	t_redir	*create_redir(t_redir_type type, t_token filename, t_mshell_data *data);
+static	t_redir	*create_redir(t_redir_type type, t_token filename,
+					t_mshell_data *data);
 
 t_redir_type	get_redir_type(const char *token)
 {
@@ -29,7 +30,8 @@ t_redir_type	get_redir_type(const char *token)
 	return (REDIR_NONE);
 }
 
-int	add_redirection(t_list **redirections, t_token *tokens, int i, t_mshell_data *data)
+int	add_redirection(t_list **redirections, t_token *tokens, int i,
+		t_mshell_data *data)
 {
 	t_redir	*redir_data;
 	t_list	*new_node;
@@ -61,9 +63,11 @@ int	add_redirection(t_list **redirections, t_token *tokens, int i, t_mshell_data
 	return (0);
 }
 
-static t_redir	*create_redir(t_redir_type type, t_token filename, t_mshell_data *data)
+static t_redir	*create_redir(t_redir_type type, t_token filename,
+					t_mshell_data *data)
 {
 	t_redir	*redir;
+	char	*strdup;
 
 	redir = malloc(sizeof(t_redir));
 	if (!redir)
@@ -72,14 +76,21 @@ static t_redir	*create_redir(t_redir_type type, t_token filename, t_mshell_data 
 		return (NULL);
 	}
 	redir->type = type;
-	redir->filename = ft_strdup(filename.content);
-	if (!redir->filename)
+	strdup = ft_strdup(filename.content);
+	if (!strdup)
 	{
 		free(redir);
 		malloc_error(data, "create_redir (ft_strdup)");
 		return (NULL);
 	}
+	else
+		redir->delimiter = strdup;
 	redir->has_quotes = filename.has_quotes;
+	if (type == REDIR_HEREDOC)
+	{
+		redir->filename = strdup;
+		handle_heredoc_redirection(redir, data);
+	}
 	return (redir);
 }
 

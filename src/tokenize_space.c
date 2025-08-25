@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/25 13:43:18 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/21 00:04:22 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 14:49:29 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,10 +26,7 @@ t_token	*split_args_by_space(t_token *tokens, t_mshell_data *data)
 	len = get_num_spaces(tokens);
 	new_tokens = (t_token *)malloc(sizeof(t_token) * (len + 1));
 	if (!new_tokens)
-	{
-		malloc_error(data, "split_args_by_space");
-		return (NULL);
-	}
+		return (malloc_error(data, "split_args_by_space"), NULL);
 	ft_bzero(new_tokens, sizeof(t_token) * (len + 1));
 	i = 0;
 	j = 0;
@@ -38,8 +35,7 @@ t_token	*split_args_by_space(t_token *tokens, t_mshell_data *data)
 		if (!split_single_token(tokens[i], new_tokens, &j))
 		{
 			free_tokens(new_tokens);
-			malloc_error(data, "split_single_token");
-			return (NULL);
+			return (malloc_error(data, "split_single_token"), NULL);
 		}
 		i++;
 	}

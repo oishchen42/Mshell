@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/13 15:41:03 by oishchen          #+#    #+#             */
-/*   Updated: 2025/08/20 17:25:21 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 14:46:50 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,10 +23,7 @@ int	init_data_env(t_mshell_data *data, char **envp)
 	data->max_env_len = env_len + 1;
 	data->env = malloc(sizeof(char *) * data->max_env_len);
 	if (!data->env)
-	{
-		malloc_error(data, "init_data_env");
-		return (EXIT_FAILURE);
-	}
+		return (malloc_error(data, "init_data_env"));
 	i = 0;
 	while (i < env_len)
 	{
@@ -34,8 +31,7 @@ int	init_data_env(t_mshell_data *data, char **envp)
 		if (!data->env[i])
 		{
 			free_split(data->env);
-			malloc_error(data, "init_data_env (ft_strdup)");
-			return (EXIT_FAILURE);
+			return (malloc_error(data, "init_data_env (ft_strdup)"));
 		}
 		i++;
 	}

@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/26 23:43:39 by zirael            #+#    #+#             */
-/*   Updated: 2025/08/21 13:45:01 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 14:26:57 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,8 @@ static int	handle_expansion(const char *str, t_mshell_data *data,
 				t_buffer *result, t_quote_state quote_state);
 static int	expand_single_variable(const char *str, t_mshell_data *data,
 				t_buffer *buffer);
-static int	expand_exit_code(int exit_code, t_buffer *result, t_mshell_data *data);
+static int	expand_exit_code(int exit_code, t_buffer *result,
+				t_mshell_data *data);
 
 char	*expand_variables(const char *str, t_mshell_data *data)
 {
@@ -70,7 +71,8 @@ static int	handle_expansion(const char *str, t_mshell_data *data,
 	return (1);
 }
 
-static int	expand_exit_code(int exit_code, t_buffer *result, t_mshell_data *data)
+static int	expand_exit_code(int exit_code, t_buffer *result,
+				t_mshell_data *data)
 {
 	char	*status_str;
 	int		var_len;

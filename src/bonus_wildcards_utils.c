@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/19 17:32:34 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/20 21:25:06 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 14:19:33 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,7 +57,8 @@ static int	add_matched_filename(const char *filename, t_buffer *result,
 	int	filename_len;
 
 	filename_len = ft_strlen(filename);
-	if (!ensure_buffer_capacity(result, result->curr_pos + filename_len + 3, data))
+	if (!ensure_buffer_capacity(result, result->curr_pos + filename_len + 3,
+			data))
 	{
 		ft_putendl_fd("expand_wildcards: memory allocation failed", 2);
 		data->exit_code = 42;

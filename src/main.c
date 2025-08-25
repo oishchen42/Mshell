@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/04 12:02:33 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/25 00:11:52 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 14:31:48 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,8 +57,7 @@ int	main(int argc, char *argv[], char *envp[])
 		if (data.is_malloc_fail)
 			break ;
 	}
-	if (data.is_malloc_fail)
-		malloc_error_exit_msg(data);
+	malloc_error_exit_msg(data);
 	free_split(data.env);
 	rl_clear_history();
 	return (data.exit_code);

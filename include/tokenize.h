@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:09:10 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/20 13:41:16 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 20:01:25 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,7 +31,8 @@
 # define WRITE_END 1
 
 char			*duplicate_buffer_size(char *buffer, size_t *buffer_size);
-int				ensure_buffer_capacity(t_buffer *buffer, size_t needed, t_mshell_data *data);
+int				ensure_buffer_capacity(t_buffer *buffer, size_t needed,
+					t_mshell_data *data);
 
 t_token			*split_pipes_and_redirs(const char *input, t_mshell_data *data);
 int				check_quote_balance(const char *input);
@@ -50,12 +51,14 @@ void			free_command(t_command *cmd);
 void			free_commands(t_command *commands, int n_cmds);
 
 /* redirections */
-int				add_redirection(t_list **redirections, t_token *tokens, int i, t_mshell_data *data);
+int				add_redirection(t_list **redirections, t_token *tokens, int i,
+					t_mshell_data *data);
 t_redir_type	get_redir_type(const char *token);
 void			print_redirections(t_list *redirections);
 void			free_redir_content(void *content);
 
 int				handle_input_redirection(t_redir *redir);
+int				redirect_heredoc_to_stdin(char *filename);
 int				handle_heredoc_redirection(t_redir *redir, t_mshell_data *data);
 char			*create_heredoc_filename(void);
 int				ft_isspace(char c);
@@ -70,14 +73,16 @@ t_wildcard		find_next_wildcard(const char *str);
 char			**ft_split_quotes(const char *s, char c);
 void			suppress_quotes(char *str, int *has_quotes);
 int				is_inside_quotes(const char *s, int pos);
-int				process_directory_entries(char **split_pattern, const char *pattern,
-					t_buffer *result, t_mshell_data *data);
+int				process_directory_entries(char **split_pattern,
+					const char *pattern, t_buffer *result, t_mshell_data *data);
 
 //clean functions
 void			free_split(char	**split);
 
 void			print_malloc_error_msg(char *context);
-void			malloc_error(t_mshell_data *data, char *context);
+int				malloc_error(t_mshell_data *data, char *context);
 void			malloc_error_exit_msg(t_mshell_data data);
+
+void			flush_stdin_until_newline(void);
 
 #endif

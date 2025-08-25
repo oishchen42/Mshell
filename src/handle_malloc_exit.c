@@ -6,26 +6,29 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/19 17:56:00 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/20 23:31:07 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 14:47:06 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-void	malloc_error(t_mshell_data *data, char *context)
+int	malloc_error(t_mshell_data *data, char *context)
 {
 	data->is_malloc_fail = 1;
 	data->failed_function = context;
+	return (EXIT_FAILURE);
 }
 
-void	malloc_error_exit(void)
-{
-	ft_putendl_fd("minishell: error: memory allocation failed", 2);
-	exit(1);
-}
+// void	malloc_error_exit(void)
+// {
+// 	ft_putendl_fd("minishell: error: memory allocation failed", 2);
+// 	exit(1);
+// }
 
 void	malloc_error_exit_msg(t_mshell_data data)
 {
+	if (!data.is_malloc_fail)
+		return ;
 	ft_putstr_fd("minishell: error: memory allocation failed", 2);
 	if (data.failed_function)
 	{
@@ -44,16 +47,45 @@ void	print_malloc_error_msg(char *context)
 	}
 }
 
-void	malloc_error_cleanup_exit(t_mshell_data *data)
+// void	malloc_error_cleanup_exit(t_mshell_data *data)
+// {
+// 	ft_putendl_fd("minishell: error: memory allocation failed", 2);
+// 	if (data)
+// 	{
+// 		free_split(data->env);
+// 		if (data->commands)
+// 			free_commands(data->commands, data->n_cmds);
+// 	}
+// 	exit(1);
+// }
+
+void	flush_stdin_until_newline(void)
 {
-	ft_putendl_fd("Error: memory allocation failed", 2);
-	if (data)
+	char	c;
+
+	while (read(STDIN_FILENO, &c, 1) > 0)
 	{
-		free_split(data->env);
-		if (data->commands)
-			free_commands(data->commands, data->n_cmds);
+		if (c == '\n')
+			break ;
 	}
-	exit(1);
 }
 
+void	clean_fork_exit(t_mshell_data *data, int exit_status)
+{
+	int	i;
 
+	free_commands(data->commands, data->n_cmds);
+	i = 0;
+	while (i < data->n_cmds - 1)
+	{
+		close(data->pipes[i][READ_END]);
+		close(data->pipes[i][WRITE_END]);
+		free(data->pipes[i]);
+		i++;
+	}
+	free (data->pipes);
+	free (data->pids);
+	free_split(data->cmd_lines);
+	free_split(data->env);
+	exit(exit_status);
+}

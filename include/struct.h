@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/31 12:47:52 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/25 10:36:27 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 20:25:00 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,6 +45,7 @@ typedef struct s_redir
 	t_redir_type	type;
 	int				is_last_redir;
 	char			*filename;
+	char			*delimiter;
 	int				has_quotes;
 }	t_redir;
 
@@ -91,6 +92,5 @@ typedef struct s_wildcard
 	int		asterisk;
 	char	*pattern;
 }	t_wildcard;
-
 
 #endif

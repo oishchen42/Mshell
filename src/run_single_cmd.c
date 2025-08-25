@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/15 17:39:11 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/25 12:07:43 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 14:21:42 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@
 static void	validate_and_setup_command(t_command command, t_mshell_data *data);
 static void	try_builtin_execution(t_command command, t_mshell_data *data);
 static void	execute_external_command(t_command command, t_mshell_data *data);
-static void	validate_command_executable(char *cmd, int err_code, t_mshell_data *data);
+static void	validate_command_executable(char *cmd, t_mshell_data *data);
 
 void	run_single_cmd(t_command command, t_mshell_data *data)
 {
@@ -55,21 +55,15 @@ static void	execute_external_command(t_command command, t_mshell_data *data)
 
 	err_code = 0;
 	cmd = get_exec_cmd(command.args[0], data->env, &err_code);
-	validate_command_executable(cmd, err_code, data);
+	validate_command_executable(cmd, data);
 	execve(cmd, command.args, data->env);
 	free(cmd);
 	ft_putendl_fd("minishell: run_cmd: execve error", 2);
 	clean_fork_exit(data, 127);
 }
 
-static void	validate_command_executable(char *cmd, int err_code, t_mshell_data *data)
+static void	validate_command_executable(char *cmd, t_mshell_data *data)
 {
-	(void )err_code;
-	// if (!cmd && err_code == ERROR_NO_FILE)
-	// {
-	// 	ft_putendl_fd("command not found", 2);
-	// 	exit(127);
-	// }
 	if (!cmd)
 	{
 		ft_putendl_fd("minishell: run_cmd: command not found", 2);
@@ -87,22 +81,4 @@ static void	validate_command_executable(char *cmd, int err_code, t_mshell_data *
 		ft_putendl_fd("minishell: run_cmd: is a directory", 2);
 		clean_fork_exit(data, 126);
 	}
-}
-
-void	clean_fork_exit(t_mshell_data *data, int exit_status)
-{
-		free_commands(data->commands, data->n_cmds);
-		int i = 0;
-		while (i < data->n_cmds - 1)
-		{
-			close(data->pipes[i][READ_END]);
-			close(data->pipes[i][WRITE_END]);
-			free(data->pipes[i]);
-			i++;
-		}
-		free (data->pipes);
-		free (data->pids);
-		free_split(data->cmd_lines);
-		free_split(data->env);
-		exit(exit_status);
 }
