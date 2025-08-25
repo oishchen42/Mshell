@@ -6,12 +6,34 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 20:02:19 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/03/09 14:21:43 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/21 18:41:25 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <stdlib.h>
 #include "libft.h"
+
+static int	extract_segments(char const *s, char c, char **result);
+static int	count_splits(char const *s, char c);
+static int	find_next_split(char const *s, char c);
+static void	free_split(char	**split);
+
+char	**ft_split(char const *s, char c)
+{
+	int		n_splits;
+	char	**res;
+
+	n_splits = count_splits(s, c);
+	res = (char **)malloc(sizeof(char *) * (n_splits + 1));
+	if (!res)
+		return (NULL);
+	if (!extract_segments(s, c, res))
+	{
+		free_split(res);
+		return (NULL);
+	}
+	return (res);
+}
 
 static int	count_splits(char const *s, char c)
 {
@@ -33,6 +55,31 @@ static int	count_splits(char const *s, char c)
 	return (n_splits);
 }
 
+static int	extract_segments(char const *s, char c, char **res)
+{
+	int	i;
+	int	j;
+	int	length;
+
+	i = 0;
+	j = 0;
+	while (s[i])
+	{
+		while (s[i] == c)
+			i++;
+		if (!s[i])
+			break ;
+		length = find_next_split(&s[i], c);
+		res[j] = ft_substr(s, i, length);
+		if (!res[j])
+			return (0);
+		j++;
+		i += length;
+	}
+	res[j] = NULL;
+	return (1);
+}
+
 static int	find_next_split(char const *s, char c)
 {
 	int	length;
@@ -46,31 +93,16 @@ static int	find_next_split(char const *s, char c)
 	return (length);
 }
 
-char	**ft_split(char const *s, char c)
+static void	free_split(char	**split)
 {
-	int		i;
-	int		j;
-	int		length;
-	int		n_splits;
-	char	**res;
+	int	i;
 
-	n_splits = count_splits(s, c);
-	res = (char **)malloc(sizeof(char *) * (n_splits + 1));
-	if (!res)
-		return (NULL);
+	if (!split)
+		return ;
 	i = 0;
-	j = 0;
-	while (s[i])
+	while (split[i])
 	{
-		while (s[i] == c)
-			i++;
-		if (!s[i])
-			break ;
-		length = find_next_split(&s[i], c);
-		res[j] = ft_substr(s, i, length);
-		j++;
-		i += length;
+		free(split[i++]);
 	}
-	res[j] = NULL;
-	return (res);
+	free(split);
 }
