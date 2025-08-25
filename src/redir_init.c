@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/21 21:22:57 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/25 20:47:34 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 21:31:19 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -83,14 +83,14 @@ static t_redir	*create_redir(t_redir_type type, t_token filename,
 		malloc_error(data, "create_redir (ft_strdup)");
 		return (NULL);
 	}
-	else
-		redir->delimiter = strdup;
 	redir->has_quotes = filename.has_quotes;
 	if (type == REDIR_HEREDOC)
 	{
-		redir->filename = strdup;
+		redir->delimiter = strdup;
 		handle_heredoc_redirection(redir, data);
 	}
+	else
+		redir->filename = strdup;
 	return (redir);
 }
 
@@ -102,6 +102,8 @@ void	free_redir_content(void *content)
 		return ;
 	redir = (t_redir *)content;
 	free(redir->filename);
+	if (redir->type == REDIR_HEREDOC)
+		free(redir->delimiter);
 	free(redir);
 }
 
