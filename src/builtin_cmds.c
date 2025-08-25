@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/25 14:18:53 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 19:22:08 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 11:57:59 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,6 +74,7 @@ int	save_std_fds(int *saved_stdin, int *saved_stdout)
 
 void	restore_std_fds(int saved_stdin, int saved_stdout)
 {
+
 	if (saved_stdin != -1)
 	{
 		if (dup2(saved_stdin, STDIN_FILENO) == -1)

@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/04 12:02:33 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/20 00:48:38 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 00:11:52 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,7 +54,6 @@ int	main(int argc, char *argv[], char *envp[])
 		if (!user_input)
 			break ;
 		process_user_input(user_input, &data);
-		free(user_input);
 		if (data.is_malloc_fail)
 			break ;
 	}
@@ -70,6 +69,7 @@ static void	process_user_input(char *user_input, t_mshell_data *data)
 	int		i;
 
 	data->cmd_lines = ft_split_quotes(user_input, '\n');
+	free(user_input);
 	if (!data->cmd_lines)
 	{
 		malloc_error(data, "process_user_input (ft_split_quotes)");

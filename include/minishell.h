@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/06 13:34:42 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/18 11:01:23 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 12:08:16 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -75,5 +75,6 @@ int		run_cmds(t_mshell_data *mshell_struct);
 void	run_single_cmd(t_command cmd, t_mshell_data *mshell_struct);
 char	*get_exec_cmd(char *cmd, char **env, int *err_code);
 int		wait_for_child_procs(int pids[], int size);
+void	clean_fork_exit(t_mshell_data *data, int exit_status);
 
 #endif

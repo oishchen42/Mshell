@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/31 12:47:52 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/20 00:49:10 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 10:36:27 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,7 +69,8 @@ typedef struct s_mshell_data
 	char		**cmd_lines;
 	t_command	*commands;
 	int			n_cmds;
-	int			status;
+	int			**pipes;
+	pid_t		*pids;
 	int			exit_code;
 	int			is_malloc_fail;
 	char		*failed_function;

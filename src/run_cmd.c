@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 16:42:03 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/20 23:52:10 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 10:53:48 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,8 +16,7 @@
 
 static int	handle_single_builtin(t_mshell_data *mshell_struct);
 static int	execute_pipeline(t_mshell_data *mshell_struct);
-static int	create_pipes_and_fork(int **pipes, pid_t *pids, int n_cmds,
-				t_mshell_data *mshell_struct);
+static int	create_pipes_and_fork(t_mshell_data *mshell_struct);
 static void	setup_child_process(int **pipes, int cmd_index, int n_cmds);
 
 int	run_cmds(t_mshell_data *mshell_struct)
@@ -43,6 +42,8 @@ static int	handle_single_builtin(t_mshell_data *mshell_struct)
 		restore_std_fds(saved_stdin, saved_stdout);
 		return (EXIT_FAILURE);
 	}
+	if (ft_strncmp(mshell_struct->commands[0].args[0], "exit", 5) == 0)
+		restore_std_fds(saved_stdin, saved_stdout);
 	builtin_status = parse_builtin(mshell_struct->commands[0], mshell_struct);
 	restore_std_fds(saved_stdin, saved_stdout);
 	return (builtin_status);
@@ -50,60 +51,57 @@ static int	handle_single_builtin(t_mshell_data *mshell_struct)
 
 static int	execute_pipeline(t_mshell_data *mshell_struct)
 {
-	int		**pipes;
-	pid_t	*pids;
 	int		i;
 	int		n_cmds;
 	int		status;
 
 	n_cmds = mshell_struct->n_cmds;
-	pipes = malloc(sizeof(int *) * (n_cmds - 1));
-	if (!pipes)
+	mshell_struct->pipes = malloc(sizeof(int *) * (n_cmds - 1));
+	if (!mshell_struct->pipes)
 	{
 		malloc_error(mshell_struct, "execute_pipeline (pipes)");
 		return (EXIT_FAILURE);
 	}
-	pids = malloc(sizeof(pid_t) * n_cmds);
-	if (!pipes)
+	mshell_struct->pids = malloc(sizeof(pid_t) * n_cmds);
+	if (!mshell_struct->pipes)
 	{
 		malloc_error(mshell_struct, "execute_pipeline (pids)");
 		return (EXIT_FAILURE);
 	}
-	if (create_pipes_and_fork(pipes, pids, n_cmds, mshell_struct) == -1)
+	if (create_pipes_and_fork(mshell_struct ) == -1)
 	{	
-		free(pipes);
-		free(pids);
+		free(mshell_struct->pipes);
+		free(mshell_struct->pids);
 		return (EXIT_FAILURE);
 	}
 	i = 0;
 	while (i < n_cmds - 1)
 	{
-		close(pipes[i][READ_END]);
-		close(pipes[i][WRITE_END]);
-		free(pipes[i]);
+		close(mshell_struct->pipes[i][READ_END]);
+		close(mshell_struct->pipes[i][WRITE_END]);
+		free(mshell_struct->pipes[i]);
 		i++;
 	}
-	free(pipes);
-	status = wait_for_child_procs(pids, n_cmds);
-	free(pids);
+	free(mshell_struct->pipes);
+	status = wait_for_child_procs(mshell_struct->pids, n_cmds);
+	free(mshell_struct->pids);
 	return (status);
 }
 
-static int	create_pipes_and_fork(int **pipes, pid_t *pids, int n_cmds,
-				t_mshell_data *mshell_struct)
+static int	create_pipes_and_fork(t_mshell_data *mshell_struct)
 {
 	int	i;
 
 	i = 0;
-	while (i < n_cmds - 1)
+	while (i < mshell_struct->n_cmds - 1)
 	{
-		pipes[i]=malloc(sizeof(int) * 2);
-		if (pipe(pipes[i]) == -1)
+		mshell_struct->pipes[i] = malloc(sizeof(int) * 2);
+		if (pipe(mshell_struct->pipes[i]) == -1)
 		{
 			int j = 0;
 			while (j < i)
 			{
-				free(pipes[j]);
+				free(mshell_struct->pipes[j]);
 				j++;
 			}
 			malloc_error(mshell_struct, "create_pipes_and_fork");
@@ -112,12 +110,12 @@ static int	create_pipes_and_fork(int **pipes, pid_t *pids, int n_cmds,
 		i++;
 	}
 	i = 0;
-	while (i < n_cmds)
+	while (i < mshell_struct->n_cmds)
 	{
-		pids[i] = fork();
-		if (pids[i] == 0)
+		mshell_struct->pids[i] = fork();
+		if (mshell_struct->pids[i] == 0)
 		{
-			setup_child_process(pipes, i, n_cmds);
+			setup_child_process(mshell_struct->pipes, i, mshell_struct->n_cmds);
 			run_single_cmd(mshell_struct->commands[i], mshell_struct);
 			exit(EXIT_FAILURE);
 		}
