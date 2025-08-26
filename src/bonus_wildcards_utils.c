@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/19 17:32:34 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/19 17:45:16 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/21 18:55:08 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,6 +68,7 @@ static int	add_matched_filename(const char *filename, t_buffer *result,
 	result->curr_pos += filename_len;
 	result->str[result->curr_pos++] = '"';
 	result->str[result->curr_pos++] = ' ';
+	result->str[result->curr_pos] = '\0';
 	return (1);
 }
 
