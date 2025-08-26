@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 16:42:03 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/25 15:00:31 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 10:38:54 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,9 +14,9 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 
-static int	handle_single_builtin(t_mshell_data *data);
 static int	execute_pipeline(t_mshell_data *data, int n_cmds);
 static int	create_pipes_and_fork(t_mshell_data *data);
+static int	create_pipes(t_mshell_data *data);
 static void	setup_child_process(int **pipes, int cmd_index, int n_cmds);
 
 int	run_cmds(t_mshell_data *data)
@@ -26,27 +26,6 @@ int	run_cmds(t_mshell_data *data)
 	if (data->n_cmds == 1 && is_builtin(data->commands[0]))
 		return (handle_single_builtin(data));
 	return (execute_pipeline(data, data->n_cmds));
-}
-
-static int	handle_single_builtin(t_mshell_data *data)
-{
-	int	saved_stdin;
-	int	saved_stdout;
-	int	builtin_status;
-
-	if (save_std_fds(&saved_stdin, &saved_stdout) == -1)
-		return (EXIT_FAILURE);
-	if (handle_redirections(data->commands[0].redirections,
-			data) == -1)
-	{
-		restore_std_fds(saved_stdin, saved_stdout);
-		return (EXIT_FAILURE);
-	}
-	if (ft_strncmp(data->commands[0].args[0], "exit", 5) == 0)
-		restore_std_fds(saved_stdin, saved_stdout);
-	builtin_status = parse_builtin(data->commands[0], data);
-	restore_std_fds(saved_stdin, saved_stdout);
-	return (builtin_status);
 }
 
 static int	execute_pipeline(t_mshell_data *data, int n_cmds)
@@ -81,23 +60,8 @@ static int	create_pipes_and_fork(t_mshell_data *data)
 {
 	int	i;
 
-	i = 0;
-	while (i < data->n_cmds - 1)
-	{
-		data->pipes[i] = malloc(sizeof(int) * 2);
-		if (pipe(data->pipes[i]) == -1)
-		{
-			int	j = 0;
-			while (j < i)
-			{
-				free(data->pipes[j]);
-				j++;
-			}
-			malloc_error(data, "create_pipes_and_fork");
-			return (-1);
-		}
-		i++;
-	}
+	if (create_pipes(data) == -1)
+		return (-1);
 	i = 0;
 	while (i < data->n_cmds)
 	{
@@ -107,6 +71,28 @@ static int	create_pipes_and_fork(t_mshell_data *data)
 			setup_child_process(data->pipes, i, data->n_cmds);
 			run_single_cmd(data->commands[i], data);
 			exit(EXIT_FAILURE);
+		}
+		i++;
+	}
+	return (0);
+}
+
+static int	create_pipes(t_mshell_data *data)
+{
+	int	i;
+	int	j;
+
+	i = 0;
+	while (i < data->n_cmds - 1)
+	{
+		data->pipes[i] = malloc(sizeof(int) * 2);
+		if (pipe(data->pipes[i]) == -1)
+		{
+			j = 0;
+			while (j < i)
+				free(data->pipes[j++]);
+			malloc_error(data, "create_pipes_and_fork");
+			return (-1);
 		}
 		i++;
 	}

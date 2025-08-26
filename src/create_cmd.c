@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 17:11:02 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/21 13:28:34 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 15:13:33 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,8 @@
 #include <sys/wait.h>
 
 static int	process_variable_expansion(t_token *tokens, t_mshell_data *data);
+static int	expand_dollar_variables(t_token *tokens, t_mshell_data *data);
+static int	expand_wildcard_variables(t_token *tokens, t_mshell_data *data);
 static void	remove_quote_characters(t_token *tokens);
 
 int	parse_cmd(char *cmd, t_mshell_data *data)
@@ -42,7 +44,16 @@ int	parse_cmd(char *cmd, t_mshell_data *data)
 	return (data->commands != NULL);
 }
 
-static int	process_variable_expansion(t_token *tokens, t_mshell_data *data)
+int	process_variable_expansion(t_token *tokens, t_mshell_data *data)
+{
+	if (!expand_dollar_variables(tokens, data))
+		return (0);
+	if (!expand_wildcard_variables(tokens, data))
+		return (0);
+	return (1);
+}
+
+static int	expand_dollar_variables(t_token *tokens, t_mshell_data *data)
 {
 	char	*expand_vars;
 	int		i;
@@ -61,6 +72,14 @@ static int	process_variable_expansion(t_token *tokens, t_mshell_data *data)
 		}
 		i++;
 	}
+	return (1);
+}
+
+static int	expand_wildcard_variables(t_token *tokens, t_mshell_data *data)
+{
+	char	*expand_vars;
+	int		i;
+
 	i = 0;
 	while (tokens[i].content)
 	{
@@ -87,48 +106,4 @@ static void	remove_quote_characters(t_token *tokens)
 		suppress_quotes(tokens[i].content, &tokens[i].has_quotes);
 		i++;
 	}
-}
-
-void	suppress_quotes(char *str, int *has_quotes)
-{
-	int				i;
-	int				j;
-	t_quote_state	quote_state;
-	char			c;
-
-	i = 0;
-	j = 0;
-	quote_state = QUOTE_NONE;
-	*has_quotes = 0;
-	while (str[i])
-	{
-		c = str[i];
-		if (update_quote_state(c, &quote_state))
-		{
-			*has_quotes = 1;
-			i++;
-			continue ;
-		}
-		str[j++] = str[i++];
-	}
-	str[j] = '\0';
-}
-
-int	wait_for_child_procs(int pids[], int size)
-{
-	int	i;
-	int	status;
-
-	if (!pids)
-		return (EXIT_FAILURE);
-	i = 0;
-	while (i < size)
-	{
-		if (i == (size - 1))
-			waitpid(pids[i], &status, 0);
-		else
-			waitpid(pids[i], NULL, 0);
-		i++;
-	}
-	return (WEXITSTATUS(status));
 }

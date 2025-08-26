@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/21 21:22:57 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/25 21:31:19 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 17:29:42 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,11 +54,8 @@ int	add_redirection(t_list **redirections, t_token *tokens, int i,
 		return (1);
 	new_node = ft_lstnew((void *)redir_data);
 	if (!new_node)
-	{
-		free_redir_content((void *)redir_data);
-		malloc_error(data, "add_redirection (ft_lstnew)");
-		return (1);
-	}
+		return (free_redir_content((void *)redir_data),
+			malloc_error(data, "add_redirection (ft_lstnew)"));
 	ft_lstadd_back(redirections, new_node);
 	return (0);
 }
@@ -71,18 +68,12 @@ static t_redir	*create_redir(t_redir_type type, t_token filename,
 
 	redir = malloc(sizeof(t_redir));
 	if (!redir)
-	{
-		malloc_error(data, "create_redir");
-		return (NULL);
-	}
+		return (malloc_error(data, "create_redir"), NULL);
 	redir->type = type;
 	strdup = ft_strdup(filename.content);
 	if (!strdup)
-	{
-		free(redir);
-		malloc_error(data, "create_redir (ft_strdup)");
-		return (NULL);
-	}
+		return (free(redir), malloc_error(data, "create_redir (ft_strdup)"),
+			NULL);
 	redir->has_quotes = filename.has_quotes;
 	if (type == REDIR_HEREDOC)
 	{
@@ -101,9 +92,9 @@ void	free_redir_content(void *content)
 	if (!content)
 		return ;
 	redir = (t_redir *)content;
-	free(redir->filename);
 	if (redir->type == REDIR_HEREDOC)
 		free(redir->delimiter);
+	free(redir->filename);
 	free(redir);
 }
 

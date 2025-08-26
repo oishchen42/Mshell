@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:09:10 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/25 20:01:25 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 15:26:30 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,7 +60,7 @@ void			free_redir_content(void *content);
 int				handle_input_redirection(t_redir *redir);
 int				redirect_heredoc_to_stdin(char *filename);
 int				handle_heredoc_redirection(t_redir *redir, t_mshell_data *data);
-char			*create_heredoc_filename(void);
+char			*create_heredoc_filename(t_mshell_data *datas);
 int				ft_isspace(char c);
 
 int				is_valid_path_string(const char *path);
@@ -83,6 +83,6 @@ void			print_malloc_error_msg(char *context);
 int				malloc_error(t_mshell_data *data, char *context);
 void			malloc_error_exit_msg(t_mshell_data data);
 
-void			flush_stdin_until_newline(void);
+char			*flush_stdin_until_newline(void);
 
 #endif

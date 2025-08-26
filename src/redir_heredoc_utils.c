@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 16:45:05 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/25 14:23:35 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 15:26:52 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -94,11 +94,7 @@ static char	*read_line(char *buffer, size_t buffer_size)
 		{
 			buffer = duplicate_buffer_size(buffer, &buffer_size);
 			if (!buffer)
-			{
-				flush_stdin_until_newline();
-				print_malloc_error_msg("read_line");
-				return (NULL);
-			}
+				return (flush_stdin_until_newline());
 		}
 		buffer[i++] = c;
 		if (c == '\n')

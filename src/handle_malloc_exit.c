@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/19 17:56:00 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/25 14:47:06 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 15:26:09 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,15 +59,17 @@ void	print_malloc_error_msg(char *context)
 // 	exit(1);
 // }
 
-void	flush_stdin_until_newline(void)
+char	*flush_stdin_until_newline(void)
 {
 	char	c;
 
+	print_malloc_error_msg("read_line");
 	while (read(STDIN_FILENO, &c, 1) > 0)
 	{
 		if (c == '\n')
 			break ;
 	}
+	return (NULL);
 }
 
 void	clean_fork_exit(t_mshell_data *data, int exit_status)

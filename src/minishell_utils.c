@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/14 14:57:21 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/21 15:02:06 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 15:31:42 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,7 @@ char	*ft_getenv(const char *name, char **envp)
 	return (NULL);
 }
 
-char	*create_heredoc_filename(void)
+char	*create_heredoc_filename(t_mshell_data *data)
 {
 	char			*filename;
 	char			*counter_str;
@@ -70,14 +70,12 @@ char	*create_heredoc_filename(void)
 	{
 		counter_str = ft_itoa(counter);
 		if (!counter_str)
-		{
-			print_malloc_error_msg("create_heredoc_filename");
-			return (NULL);
-		}
+			return (malloc_error(data, "create_heredoc_filename"), NULL);
 		filename = ft_strjoin(".heredoc_", counter_str);
 		free(counter_str);
 		if (!filename)
-			return (NULL);
+			return (malloc_error(data, "create_heredoc_filename (ft_strjoin)"),
+				NULL);
 		if (stat(filename, &st) == -1)
 		{
 			counter++;

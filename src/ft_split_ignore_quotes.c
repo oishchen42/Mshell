@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 20:02:19 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/21 17:31:05 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 11:12:09 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,12 +28,7 @@ char	**ft_split_quotes(const char *s, char c)
 	result = malloc(sizeof(char *) * (num_segments + 1));
 	if (!result)
 		return (NULL);
-	result = create_segments(s, c, result, num_segments);
-	if (!result)
-	{
-		ft_putendl_fd("malloc failed", 2);
-	}
-	return (result);
+	return (create_segments(s, c, result, num_segments));
 }
 
 static int	count_segments(const char *s, char c)

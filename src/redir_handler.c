@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/22 20:32:40 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/25 20:51:52 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 10:32:43 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,8 +36,6 @@ int	handle_redirections(t_list *redirs, t_mshell_data *data)
 			status = handle_output_redirection(redir);
 		else if (redir->type == REDIR_APPEND)
 			status = handle_append_redirection(redir);
-		// else if (redir->type == REDIR_HEREDOC && redir->is_last_redir)
-		// 	status = redirect_heredoc_to_stdin(redir->filename);
 		else
 			status = -1;
 		if (status == -1)

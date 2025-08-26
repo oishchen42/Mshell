@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/15 09:00:09 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/25 21:01:00 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 13:45:11 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,9 +41,7 @@ int	handle_input_redirection(t_redir *redir)
 
 int	handle_heredoc_redirection(t_redir *redir, t_mshell_data *data)
 {
-	// char	*filename;
-
-	redir->filename = create_heredoc_filename();
+	redir->filename = create_heredoc_filename(data);
 	if (!redir->filename)
 	{
 		ft_putendl_fd("minishell: create_heredoc_filename: failed to "
@@ -51,10 +49,6 @@ int	handle_heredoc_redirection(t_redir *redir, t_mshell_data *data)
 		return (-1);
 	}
 	handle_heredoc(redir->filename, redir->delimiter, data, !redir->has_quotes);
-	// if (redir->is_last_redir)
-	// 	return (redirect_heredoc_to_stdin(filename));
-	// unlink(filename);
-	// free(filename);
 	return (0);
 }
 

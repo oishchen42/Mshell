@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/13 15:41:03 by oishchen          #+#    #+#             */
-/*   Updated: 2025/08/25 14:46:50 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 18:07:06 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -87,7 +87,10 @@ char	**ft_realloc(char **env, size_t *buffer_size)
 	new_buffer_size = *buffer_size * 2 + 1;
 	new_env = malloc(sizeof(char *) * new_buffer_size);
 	if (!new_env)
+	{
+		print_malloc_error_msg("ft_realloc->environment incomplete");
 		return (NULL);
+	}
 	i = 0;
 	while (i < *buffer_size)
 	{

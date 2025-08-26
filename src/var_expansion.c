@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/26 23:43:39 by zirael            #+#    #+#             */
-/*   Updated: 2025/08/25 14:26:57 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 13:33:01 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,10 +29,7 @@ char	*expand_variables(const char *str, t_mshell_data *data)
 	result.size = ft_strlen(str) * 4;
 	result.str = ft_calloc(result.size + 1, sizeof(char));
 	if (!result.str)
-	{
-		malloc_error(data, "expand_variables (ft_calloc)");
-		return (NULL);
-	}
+		return (malloc_error(data, "expand_variables (ft_calloc)"), NULL);
 	result.curr_pos = 0;
 	i = 0;
 	quote_state = QUOTE_NONE;
@@ -41,10 +38,7 @@ char	*expand_variables(const char *str, t_mshell_data *data)
 		update_quote_state(str[i], &quote_state);
 		chars_copied = handle_expansion(&str[i], data, &result, quote_state);
 		if (chars_copied == 0)
-		{
-			free(result.str);
-			return (NULL);
-		}
+			return (free(result.str), NULL);
 		i += chars_copied;
 	}
 	result.str[result.curr_pos] = '\0';
