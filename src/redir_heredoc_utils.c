@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 16:45:05 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/21 18:50:02 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 19:40:34 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,21 +17,28 @@ static void	process_heredoc_lines(int fd, const char *delimiter,
 				t_mshell_data *data, int should_expand);
 static char	*read_line(char *buffer, size_t buffer_size);
 static char	*free_buffer(char *buffer);
-void flush_stdin_until_newline(void);
 
-void	handle_heredoc(char *heredoc_name, const char *delimiter,
-			t_mshell_data *data, int should_expand)
+int	handle_heredoc_redirection(t_redir *redir, t_mshell_data *data)
 {
 	int		fd;
 
-	fd = open(heredoc_name, O_CREAT | O_WRONLY | O_TRUNC, 0644);
+	redir->filename = create_heredoc_filename(data);
+	if (!redir->filename)
+	{
+		ft_putendl_fd("minishell: failed to create heredoc filename", 2);
+		return (-1);
+	}
+	fd = open(redir->filename, O_CREAT | O_WRONLY | O_TRUNC, 0644);
 	if (fd < 0)
 	{
-		ft_putendl_fd("Error creating heredoc file", 2);
-		exit (1);
+		perror("minishell: creating heredoc file");
+		free(redir->filename);
+		redir->filename = NULL;
+		return (-1);
 	}
-	process_heredoc_lines(fd, delimiter, data, should_expand);
+	process_heredoc_lines(fd, redir->delimiter, data, !redir->has_quotes);
 	close(fd);
+	return (0);
 }
 
 static void	process_heredoc_lines(int fd, const char *delimiter,

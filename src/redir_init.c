@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/21 21:22:57 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/26 17:29:42 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 21:32:58 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,7 +93,10 @@ void	free_redir_content(void *content)
 		return ;
 	redir = (t_redir *)content;
 	if (redir->type == REDIR_HEREDOC)
+	{
+		unlink(redir->filename);
 		free(redir->delimiter);
+	}
 	free(redir->filename);
 	free(redir);
 }
