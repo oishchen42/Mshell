@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 18:47:11 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 17:50:39 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 15:21:19 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,6 +30,7 @@ char	*get_exec_cmd(char *cmd, char **env, int *err_code)
 {
 	char	*path;
 	char	*cmd_ext;
+	char	*res;
 
 	path = find_path(env);
 	if (cmd && (cmd[0] == '.' || ft_strchr(cmd, '/') || path == NULL))
@@ -48,7 +49,9 @@ char	*get_exec_cmd(char *cmd, char **env, int *err_code)
 		*err_code = ERROR_NO_CMD;
 		return (NULL);
 	}
-	return (get_path_to(cmd_ext, path));
+	res = get_path_to(cmd_ext, path);
+	free(cmd_ext);
+	return (res);
 }
 
 static char	*get_path_to(char *cmd, char *path)
@@ -59,21 +62,23 @@ static char	*get_path_to(char *cmd, char *path)
 
 	split_paths = ft_split(path, ':');
 	if (split_paths == NULL)
+	{
+		free(cmd);
+		print_malloc_error_msg("get_path_to (ft_split)");
 		return (NULL);
+	}
 	i = 0;
 	while (split_paths[i])
 	{
 		exec = ft_strjoin(split_paths[i], cmd);
 		if (access(exec, F_OK | X_OK) == 0)
 		{
-			free (cmd);
 			free_split(split_paths);
 			return (exec);
 		}
 		free(exec);
 		i++;
 	}
-	free (cmd);
 	free_split(split_paths);
 	return (NULL);
 }

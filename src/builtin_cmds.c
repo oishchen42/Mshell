@@ -6,11 +6,14 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/25 14:18:53 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 19:22:08 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 10:39:43 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
+
+static int	save_std_fds(int *saved_stdin, int *saved_stdout);
+static void	restore_std_fds(int saved_stdin, int saved_stdout);
 
 int	is_builtin(t_command cmd)
 {
@@ -56,7 +59,28 @@ int	parse_builtin(t_command cmd, t_mshell_data *data)
 	return (data->exit_code);
 }
 
-int	save_std_fds(int *saved_stdin, int *saved_stdout)
+int	handle_single_builtin(t_mshell_data *data)
+{
+	int	saved_stdin;
+	int	saved_stdout;
+	int	builtin_status;
+
+	if (save_std_fds(&saved_stdin, &saved_stdout) == -1)
+		return (EXIT_FAILURE);
+	if (handle_redirections(data->commands[0].redirections,
+			data) == -1)
+	{
+		restore_std_fds(saved_stdin, saved_stdout);
+		return (EXIT_FAILURE);
+	}
+	if (ft_strncmp(data->commands[0].args[0], "exit", 5) == 0)
+		restore_std_fds(saved_stdin, saved_stdout);
+	builtin_status = parse_builtin(data->commands[0], data);
+	restore_std_fds(saved_stdin, saved_stdout);
+	return (builtin_status);
+}
+
+static int	save_std_fds(int *saved_stdin, int *saved_stdout)
 {
 	*saved_stdin = dup(STDIN_FILENO);
 	*saved_stdout = dup(STDOUT_FILENO);
@@ -72,7 +96,7 @@ int	save_std_fds(int *saved_stdin, int *saved_stdout)
 	return (0);
 }
 
-void	restore_std_fds(int saved_stdin, int saved_stdout)
+static void	restore_std_fds(int saved_stdin, int saved_stdout)
 {
 	if (saved_stdin != -1)
 	{

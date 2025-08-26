@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 15:38:39 by oishchen          #+#    #+#             */
-/*   Updated: 2025/08/14 16:46:36 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 18:07:20 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,11 @@ int	minishell_unset(char **args, t_mshell_data *data)
 	int		status;
 	int		exit_code;
 
+	if (!data->env)
+	{
+		ft_putendl_fd("minishell: unset: no environment", 2);
+		return (1);
+	}
 	i = 1;
 	exit_code = 0;
 	while (args[i])

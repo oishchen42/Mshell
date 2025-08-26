@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/07 17:24:02 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 23:35:20 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 18:02:52 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@ int	minishell_pwd(void)
 	cwd = getcwd(NULL, 0);
 	if (!cwd)
 	{
-		ft_putendl_fd("minishell: pwd: getcwd failed", 2);
+		perror("minishell: pwd");
 		return (1);
 	}
 	ft_putendl_fd(cwd, STDOUT_FILENO);
@@ -37,7 +37,7 @@ int	minishell_cd(char **split, t_mshell_data *data)
 		status = chdir(split[1]);
 	if (status == -1)
 	{
-		ft_putendl_fd("minishell: cd: chdir failed", 2);
+		perror("minishell: cd");
 		return (1);
 	}
 	return (update_pwd_variable(data));
@@ -100,7 +100,7 @@ void	minishell_exit(char **cmd, t_mshell_data *data)
 			data->exit_code = (unsigned char)ft_atoi(cmd[1]);
 	}
 	if (isatty(STDIN_FILENO))
-		printf("exit %i\n", data->exit_code);
+		ft_putendl_fd("exit", 1);
 	free_split(data->cmd_lines);
 	free_split(data->env);
 	free_commands(data->commands, data->n_cmds);

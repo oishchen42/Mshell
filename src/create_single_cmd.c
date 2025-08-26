@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/15 14:24:52 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 14:30:23 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/21 14:37:42 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,7 +54,7 @@ static int	initialize_command(t_command *cmd, t_token *tokens, int start,
 	cmd->args = malloc(sizeof(char *) * (token_count + 1));
 	if (!cmd->args)
 	{
-		perror("minishell: malloc");
+		malloc_error(data, "initialize_command");
 		return (0);
 	}
 	ft_bzero(cmd->args, sizeof(char *) * (token_count + 1));
@@ -81,10 +81,8 @@ static int	process_command_tokens(t_command *cmd, t_token *tokens, int start,
 	{
 		if (tokens[start].redir_type != REDIR_NONE)
 		{
-			if (add_redirection(&(cmd->redirections), tokens, start))
+			if (add_redirection(&(cmd->redirections), tokens, start, data))
 			{
-				ft_putendl_fd("minishell: create command: syntax error", 2);
-				data->exit_code = 2;
 				return (0);
 			}
 			start += 2;
@@ -92,7 +90,10 @@ static int	process_command_tokens(t_command *cmd, t_token *tokens, int start,
 		}
 		cmd->args[arg_index] = ft_strdup(tokens[start].content);
 		if (!cmd->args[arg_index])
+		{
+			malloc_error(data, "process_command_tokens (ft_strdup)");
 			return (0);
+		}
 		start++;
 		arg_index++;
 	}

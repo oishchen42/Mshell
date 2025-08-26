@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/06 13:34:42 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/18 11:01:23 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 10:39:55 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,13 +67,13 @@ int		parse_cmd(char *cmd, t_mshell_data *data);
 int		handle_redirections(t_list *redirs, t_mshell_data *data);
 void	handle_heredoc(char *heredoc_name, const char *delimiter,
 			t_mshell_data *data, int should_expand);
-int		save_std_fds(int *saved_stdin, int *saved_stdout);
-void	restore_std_fds(int saved_stdin, int saved_stdout);
 
 /* main logic to run commands */
-int		run_cmds(t_mshell_data *mshell_struct);
-void	run_single_cmd(t_command cmd, t_mshell_data *mshell_struct);
+int		run_cmds(t_mshell_data *data);
+int		handle_single_builtin(t_mshell_data *data);
+void	run_single_cmd(t_command cmd, t_mshell_data *data);
 char	*get_exec_cmd(char *cmd, char **env, int *err_code);
 int		wait_for_child_procs(int pids[], int size);
+void	clean_fork_exit(t_mshell_data *data, int exit_status);
 
 #endif

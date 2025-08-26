@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:31 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 20:04:58 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/21 00:02:24 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@ static int		find_token_end(const char *input, int start, int len,
 					t_quote_state *token_quote);
 static int		len_redir_sign(const char *input);
 
-t_token	*split_pipes_and_redirs(const char *input)
+t_token	*split_pipes_and_redirs(const char *input, t_mshell_data *data)
 {
 	int		len;
 	t_token	*tokens;
@@ -29,11 +29,14 @@ t_token	*split_pipes_and_redirs(const char *input)
 	len = ft_strlen(input);
 	tokens = (t_token *)malloc(sizeof(t_token) * (len + 1));
 	if (!tokens)
+	{
+		malloc_error(data, "split_pipes_and_redirs");
 		return (NULL);
+	}
 	ft_bzero(tokens, sizeof(t_token) * (len + 1));
 	if (!parse_tokens(input, len, tokens))
 	{
-		free(tokens);
+		malloc_error(data, "split_pipes_and_redirs (parse_tokens)");
 		return (NULL);
 	}
 	return (tokens);

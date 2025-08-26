@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/22 20:32:40 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 09:07:00 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 10:32:43 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,20 +23,19 @@ int	handle_redirections(t_list *redirs, t_mshell_data *data)
 	t_redir	*redir;
 	int		status;
 
+	(void ) data;
 	mark_last_redirections(redirs);
 	current = redirs;
 	status = 0;
 	while (current)
 	{
 		redir = (t_redir *)current->content;
-		if (redir->type == REDIR_INPUT)
+		if (redir->type == REDIR_INPUT || redir->type == REDIR_HEREDOC)
 			status = handle_input_redirection(redir);
 		else if (redir->type == REDIR_OUTPUT)
 			status = handle_output_redirection(redir);
 		else if (redir->type == REDIR_APPEND)
 			status = handle_append_redirection(redir);
-		else if (redir->type == REDIR_HEREDOC)
-			status = handle_heredoc_redirection(redir, data);
 		else
 			status = -1;
 		if (status == -1)

@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/13 15:41:03 by oishchen          #+#    #+#             */
-/*   Updated: 2025/08/15 19:52:45 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 18:07:06 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,7 +23,7 @@ int	init_data_env(t_mshell_data *data, char **envp)
 	data->max_env_len = env_len + 1;
 	data->env = malloc(sizeof(char *) * data->max_env_len);
 	if (!data->env)
-		return (EXIT_FAILURE);
+		return (malloc_error(data, "init_data_env"));
 	i = 0;
 	while (i < env_len)
 	{
@@ -31,7 +31,7 @@ int	init_data_env(t_mshell_data *data, char **envp)
 		if (!data->env[i])
 		{
 			free_split(data->env);
-			return (EXIT_FAILURE);
+			return (malloc_error(data, "init_data_env (ft_strdup)"));
 		}
 		i++;
 	}
@@ -87,7 +87,10 @@ char	**ft_realloc(char **env, size_t *buffer_size)
 	new_buffer_size = *buffer_size * 2 + 1;
 	new_env = malloc(sizeof(char *) * new_buffer_size);
 	if (!new_env)
+	{
+		print_malloc_error_msg("ft_realloc->environment incomplete");
 		return (NULL);
+	}
 	i = 0;
 	while (i < *buffer_size)
 	{

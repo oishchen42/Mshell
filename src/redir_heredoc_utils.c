@@ -73,7 +73,10 @@ static char	*ft_getline(void)
 	buffer_size = 1 << 4;
 	buffer = (char *)malloc(sizeof(char) * buffer_size);
 	if (!buffer)
+	{
+		print_malloc_error_msg("ft_getline");
 		return (NULL);
+	}
 	buffer = read_line(buffer, buffer_size);
 	return (buffer);
 }
@@ -92,7 +95,7 @@ static char	*read_line(char *buffer, size_t buffer_size)
 		{
 			buffer = duplicate_buffer_size(buffer, &buffer_size);
 			if (!buffer)
-				return (NULL);
+				return (flush_stdin_until_newline());
 		}
 		buffer[i++] = c;
 		if (c == '\n')

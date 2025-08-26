@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/15 17:39:11 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/15 19:25:48 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/25 14:21:42 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@
 static void	validate_and_setup_command(t_command command, t_mshell_data *data);
 static void	try_builtin_execution(t_command command, t_mshell_data *data);
 static void	execute_external_command(t_command command, t_mshell_data *data);
-static void	validate_command_executable(char *cmd, int err_code);
+static void	validate_command_executable(char *cmd, t_mshell_data *data);
 
 void	run_single_cmd(t_command command, t_mshell_data *data)
 {
@@ -43,7 +43,9 @@ static void	try_builtin_execution(t_command command, t_mshell_data *data)
 
 	builtin_status = parse_builtin(command, data);
 	if (builtin_status != CMD_NOT_FOUND)
-		exit(builtin_status);
+	{
+		clean_fork_exit(data, builtin_status);
+	}
 }
 
 static void	execute_external_command(t_command command, t_mshell_data *data)
@@ -51,36 +53,32 @@ static void	execute_external_command(t_command command, t_mshell_data *data)
 	char	*cmd;
 	int		err_code;
 
+	err_code = 0;
 	cmd = get_exec_cmd(command.args[0], data->env, &err_code);
-	validate_command_executable(cmd, err_code);
+	validate_command_executable(cmd, data);
 	execve(cmd, command.args, data->env);
 	free(cmd);
-	ft_putendl_fd("execve error", 2);
-	exit (127);
+	ft_putendl_fd("minishell: run_cmd: execve error", 2);
+	clean_fork_exit(data, 127);
 }
 
-static void	validate_command_executable(char *cmd, int err_code)
+static void	validate_command_executable(char *cmd, t_mshell_data *data)
 {
-	if (!cmd && err_code == ERROR_NO_FILE)
-	{
-		ft_putendl_fd("command not found", 2);
-		exit(127);
-	}
 	if (!cmd)
 	{
-		ft_putendl_fd("command not found", 2);
-		exit(127);
+		ft_putendl_fd("minishell: run_cmd: command not found", 2);
+		clean_fork_exit(data, 127);
 	}
 	if (access(cmd, F_OK) == 0 && access(cmd, X_OK) == -1)
 	{
 		free(cmd);
-		ft_putendl_fd("permission denied", 2);
-		exit(126);
+		ft_putendl_fd("minishell: run_cmd: permission denied", 2);
+		clean_fork_exit(data, 126);
 	}
 	if (is_directory(cmd))
 	{
 		free(cmd);
-		ft_putendl_fd("is a directory", 2);
-		exit(126);
+		ft_putendl_fd("minishell: run_cmd: is a directory", 2);
+		clean_fork_exit(data, 126);
 	}
 }
