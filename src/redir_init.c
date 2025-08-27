@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/21 21:22:57 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/26 21:32:58 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/26 21:42:21 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,7 +78,8 @@ static t_redir	*create_redir(t_redir_type type, t_token filename,
 	if (type == REDIR_HEREDOC)
 	{
 		redir->delimiter = strdup;
-		handle_heredoc_redirection(redir, data);
+		if (handle_heredoc_redirection(redir, data) == -1)
+			return (free(redir), free(strdup), NULL);
 	}
 	else
 		redir->filename = strdup;
