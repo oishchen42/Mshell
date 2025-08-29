@@ -3,14 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   signals.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
+/*   By: oishchen <oishchen@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/23 00:55:15 by oishchen          #+#    #+#             */
-/*   Updated: 2025/08/15 19:34:25 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/29 15:22:35 by oishchen         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
+
+volatile sig_atomic_t	g_exit_status = 0;
 
 static void	print_new_prompt(int signum)
 {
@@ -24,6 +26,7 @@ static void	print_new_prompt(int signum)
 		rl_replace_line("", 0);
 		rl_redisplay();
 	}
+	g_exit_status = 130;
 }
 
 void	set_signals(void)
