@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 17:11:02 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/26 15:13:33 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/29 10:30:35 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -83,7 +83,8 @@ static int	expand_wildcard_variables(t_token *tokens, t_mshell_data *data)
 	i = 0;
 	while (tokens[i].content)
 	{
-		if (has_unquoted_wildcards(tokens[i].content))
+		if ((i == 0 || tokens[i - 1].redir_type != REDIR_HEREDOC)
+			&& has_unquoted_wildcards(tokens[i].content))
 		{
 			expand_vars = expand_wildcards(tokens[i].content, data);
 			if (!expand_vars)
