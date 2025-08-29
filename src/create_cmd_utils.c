@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 00:02:35 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/29 13:53:28 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/29 14:12:20 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,7 +41,6 @@ t_command	*create_commands_from_tokens(t_token *tokens, int *n_cmds,
 	if (!build_commands_from_tokens(tokens, commands, *n_cmds, data))
 	{
 		*n_cmds = 0;
-		free(commands);
 		return (NULL);
 	}
 	return (commands);
@@ -86,7 +85,10 @@ static int	build_commands_from_tokens(t_token *tokens, t_command *commands,
 		cmd_index++;
 	}
 	if (cmd_index == 0)
+	{
+		free_commands(commands, cmd_index);
 		return (0);
+	}
 	return (1);
 }
 
