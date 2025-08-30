@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   var_expansion.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: oishchen <oishchen@student.42.fr>          +#+  +:+       +#+        */
+/*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/26 23:43:39 by zirael            #+#    #+#             */
-/*   Updated: 2025/08/30 13:03:26 by oishchen         ###   ########.fr       */
+/*   Updated: 2025/08/30 13:39:34 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,10 +71,6 @@ static int	expand_exit_code(int exit_code, t_buffer *result,
 	char	*status_str;
 	int		var_len;
 
-	if (g_exit_status)
-	{
-		exit_code = g_exit_status;
-	}
 	status_str = ft_itoa(exit_code);
 	if (!status_str)
 	{
