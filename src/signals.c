@@ -6,7 +6,7 @@
 /*   By: oishchen <oishchen@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/23 00:55:15 by oishchen          #+#    #+#             */
-/*   Updated: 2025/08/30 11:38:54 by oishchen         ###   ########.fr       */
+/*   Updated: 2025/08/30 13:41:22 by oishchen         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,12 +28,6 @@ static void	print_new_prompt(int signum)
 		rl_replace_line("", 0);
 		rl_redisplay();
 	}
-	//else
-	//{
-	//	rl_on_new_line();
-	//	rl_replace_line("", 0);
-	//	rl_redisplay();
-	//}
 }
 
 void	set_signals(void)
@@ -49,7 +43,3 @@ void	set_signals(void)
 	sigaction(SIGINT, &ft_sigint, NULL);
 	sigaction(SIGQUIT, &ft_sigquit, NULL);
 }
-
-// ctrl + \\ is a SIGQUIT
-// ctrl + C is a SIGINT
-// ctrl + d is an end of file EOF
