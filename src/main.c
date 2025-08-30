@@ -6,7 +6,7 @@
 /*   By: oishchen <oishchen@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/04 12:02:33 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/29 15:29:13 by oishchen         ###   ########.fr       */
+/*   Updated: 2025/08/30 13:15:44 by oishchen         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -92,6 +92,7 @@ static int	process_single_command_line(char *cmd_line, t_mshell_data *data)
 	char	*curr_cmd;
 
 	add_history(cmd_line);
+	//g_exit_status = 0;
 	curr_cmd = ft_strtrim(cmd_line, "\t\n ");
 	if (!curr_cmd)
 	{
@@ -134,8 +135,7 @@ static int	execute_command_line(char *cmd, t_mshell_data *data)
 		return (-1);
 	free(cmd);
 	data->exit_code = run_cmds(data);
-	if (g_exit_status)
-		g_exit_status = 0;
+	g_exit_status = 0;
 	free_commands(data->commands, data->n_cmds);
 	return (0);
 }

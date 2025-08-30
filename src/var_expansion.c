@@ -6,7 +6,7 @@
 /*   By: oishchen <oishchen@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/26 23:43:39 by zirael            #+#    #+#             */
-/*   Updated: 2025/08/29 15:22:11 by oishchen         ###   ########.fr       */
+/*   Updated: 2025/08/30 13:03:26 by oishchen         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,7 +74,6 @@ static int	expand_exit_code(int exit_code, t_buffer *result,
 	if (g_exit_status)
 	{
 		exit_code = g_exit_status;
-		g_exit_status = 0;
 	}
 	status_str = ft_itoa(exit_code);
 	if (!status_str)

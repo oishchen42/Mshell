@@ -3,14 +3,15 @@
 /*                                                        :::      ::::::::   */
 /*   redir_heredoc_utils.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
+/*   By: oishchen <oishchen@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 16:45:05 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/26 23:43:46 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/30 13:20:09 by oishchen         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
+#include <termios.h>
 
 static char	*ft_getline(void);
 static void	process_heredoc_lines(int fd, const char *delimiter,
@@ -38,6 +39,12 @@ int	handle_heredoc_redirection(t_redir *redir, t_mshell_data *data)
 	}
 	process_heredoc_lines(fd, redir->delimiter, data, !redir->has_quotes);
 	close(fd);
+	if (g_exit_status)
+	{
+		unlink(redir->filename);
+		data->exit_code = g_exit_status;
+		return (free(redir->filename), -1);
+	}
 	return (0);
 }
 

@@ -3,14 +3,15 @@
 /*                                                        :::      ::::::::   */
 /*   create_cmd_utils2.c                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
+/*   By: oishchen <oishchen@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/26 13:42:54 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/26 15:22:13 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/30 11:27:39 by oishchen         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "tokenize.h"
+#include "signal.h"
 
 void	suppress_quotes(char *str, int *has_quotes)
 {
@@ -44,6 +45,7 @@ int	wait_for_child_procs(int pids[], int size)
 
 	if (!pids)
 		return (EXIT_FAILURE);
+	status = 130;
 	i = 0;
 	while (i < size)
 	{
@@ -53,5 +55,7 @@ int	wait_for_child_procs(int pids[], int size)
 			waitpid(pids[i], NULL, 0);
 		i++;
 	}
+	if (WIFSIGNALED(status) && WTERMSIG(status) == SIGINT)
+		return (130);
 	return (WEXITSTATUS(status));
 }

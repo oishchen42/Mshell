@@ -3,14 +3,15 @@
 /*                                                        :::      ::::::::   */
 /*   redir_init.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
+/*   By: oishchen <oishchen@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/21 21:22:57 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/26 21:42:21 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/30 13:13:24 by oishchen         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "tokenize.h"
+#include "minishell.h"
 
 static	t_redir	*create_redir(t_redir_type type, t_token filename,
 					t_mshell_data *data);
@@ -78,6 +79,11 @@ static t_redir	*create_redir(t_redir_type type, t_token filename,
 	if (type == REDIR_HEREDOC)
 	{
 		redir->delimiter = strdup;
+		if (g_exit_status)
+		{
+			data->exit_code = g_exit_status;
+			g_exit_status = 0;
+		}
 		if (handle_heredoc_redirection(redir, data) == -1)
 			return (free(redir), free(strdup), NULL);
 	}
