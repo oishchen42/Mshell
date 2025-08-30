@@ -6,7 +6,7 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/04 12:02:33 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/25 14:31:48 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/30 13:52:16 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,6 +77,11 @@ static void	process_user_input(char *user_input, t_mshell_data *data)
 	i = 0;
 	while (data->cmd_lines[i])
 	{
+		if (g_exit_status)
+		{
+			data->exit_code = g_exit_status;
+			g_exit_status = 0;
+		}
 		if (process_single_command_line(data->cmd_lines[i], data) == -1)
 		{
 			i++;
@@ -134,48 +139,7 @@ static int	execute_command_line(char *cmd, t_mshell_data *data)
 		return (-1);
 	free(cmd);
 	data->exit_code = run_cmds(data);
+	g_exit_status = 0;
 	free_commands(data->commands, data->n_cmds);
 	return (0);
 }
-
-// static char	*get_promt(void)
-// {
-// 	char	*curr_dir;
-// 	char	*promt_start;
-// 	char	*promt_end;
-
-// 	curr_dir = get_curr_dir();
-// 	if (!curr_dir)
-// 		return (ft_strjoin("minishell> ", ""));
-// 	promt_start = ft_strjoin("minishell ", curr_dir);
-// 	free(curr_dir);
-// 	if (!promt_start)
-// 		return (ft_strjoin("minishell> ", ""));
-// 	promt_end = ft_strjoin(promt_start, "> ");
-// 	free(promt_start);
-// 	if (!promt_end)
-// 		return (ft_strjoin("minishell> ", ""));
-// 	return (promt_end);
-// }
-
-// static char	*get_curr_dir(void)
-// {
-// 	char	*cwd;
-// 	char	*curr_dir;
-// 	char	**split;
-// 	int		i;
-
-// 	cwd = getcwd(NULL, 0);
-// 	if (!cwd)
-// 		return (NULL);
-// 	split = ft_split(cwd, '/');
-// 	free(cwd);
-// 	if (!split || !split[0])
-// 		return (NULL);
-// 	i = 0;
-// 	while (split[i])
-// 		i++;
-// 	curr_dir = ft_strjoin(split[i - 1], "");
-// 	free_split(split);
-// 	return (curr_dir);
-// }

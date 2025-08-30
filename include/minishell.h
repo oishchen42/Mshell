@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
+/*   By: oishchen <oishchen@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/06 13:34:42 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/26 21:32:33 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/29 15:20:36 by oishchen         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,8 @@
 # define FAIL 1
 # define SUCCESS 0
 # define CMD_NOT_FOUND -1
+
+extern volatile sig_atomic_t	g_exit_status;
 
 /* some helper functions to get environment vars and executable commands */
 int		init_data_env(t_mshell_data *data, char **envp);

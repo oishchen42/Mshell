@@ -6,11 +6,12 @@
 /*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/21 21:22:57 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/26 21:42:21 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/30 13:44:32 by nmikuka          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "tokenize.h"
+#include "minishell.h"
 
 static	t_redir	*create_redir(t_redir_type type, t_token filename,
 					t_mshell_data *data);

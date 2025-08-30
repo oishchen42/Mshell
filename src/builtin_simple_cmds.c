@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   builtin_simple_cmds.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nmikuka <nmikuka@student.42heilbronn.de    +#+  +:+       +#+        */
+/*   By: oishchen <oishchen@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/07 17:24:02 by nmikuka           #+#    #+#             */
-/*   Updated: 2025/08/26 18:02:52 by nmikuka          ###   ########.fr       */
+/*   Updated: 2025/08/29 15:22:01 by oishchen         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -101,6 +101,8 @@ void	minishell_exit(char **cmd, t_mshell_data *data)
 	}
 	if (isatty(STDIN_FILENO))
 		ft_putendl_fd("exit", 1);
+	if (g_exit_status)
+		g_exit_status = 0;
 	free_split(data->cmd_lines);
 	free_split(data->env);
 	free_commands(data->commands, data->n_cmds);
