@@ -13,11 +13,6 @@ This repository contains a compact shell written in C that implements command pa
 - [Examples](#examples)
 - [Supported Builtins](#supported-builtins)
 - [Behavior & Design Notes](#behavior--design-notes)
-- [Limitations & Known Issues](#limitations--known-issues)
-- [Testing](#testing)
-- [Contributing](#contributing)
-- [License](#license)
-- [Author](#author)
 
 ## Features
 
@@ -129,25 +124,3 @@ Check the source for the exact set and behavior of builtins.
 - Execution: the shell forks child processes and uses execve to run external commands. File descriptors for redirections and pipes are set up before exec.
 - Signals: the shell should handle interactive signals (SIGINT, SIGQUIT) appropriately — e.g., allow interrupting running child processes without exiting the shell itself.
 - Exit codes: the shell should propagate the exit status of the last foreground command.
-
-## Limitations & Known Issues
-
-- This is a learning/educational shell. It is not intended to be a full replacement for bash/zsh.
-- No job control (background jobs with `&`, job suspension with `Ctrl-Z`) unless explicitly implemented.
-- Shell expansions like command substitution (`` `cmd` `` or `$(cmd)`) may be limited or absent.
-- Builtin behaviors may not match all edge cases of POSIX shells.
-- Behavior differences may exist between platforms (Linux vs macOS).
-
-If you encounter issues, please open an issue on the repository with reproducible steps.
-
-## Testing
-
-There may be unit tests / integration tests depending on the repository contents. If included, run them via the Makefile or a tests target:
-
-```sh
-make test
-# or
-./run_tests.sh
-```
-
-If no tests are provided, create simple scripts to exercise parsing and execution paths.
